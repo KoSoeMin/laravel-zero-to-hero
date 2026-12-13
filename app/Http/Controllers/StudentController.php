@@ -35,4 +35,30 @@ class StudentController extends Controller
             'student' => $validated,
         ]);
     }
+
+    public function edit(string $student): View
+    {
+        return view('students.edit', [
+            'title' => 'Method Spoofing Demo',
+            'studentId' => $student,
+        ]);
+    }
+
+    public function update(Request $request, string $student): View
+    {
+        return view('students.method-result', [
+            'title' => 'Update Request Received',
+            'method' => strtoupper($request->method()),
+            'studentId' => $student,
+        ]);
+    }
+
+    public function destroy(Request $request, string $student): View
+    {
+        return view('students.method-result', [
+            'title' => 'Delete Request Received',
+            'method' => strtoupper($request->method()),
+            'studentId' => $student,
+        ]);
+    }
 }
