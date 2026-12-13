@@ -17,8 +17,17 @@ class StudentController extends Controller
     public function store(Request $request): View
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
+            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+        ], [
+            'name.required' => 'Please enter the student\'s name.',
+            'name.string' => 'The student\'s name must be text.',
+            'name.min' => 'The student\'s name must be at least 2 characters.',
+            'name.max' => 'The student\'s name may not be longer than 255 characters.',
+            'email.required' => 'Please enter the student\'s email address.',
+            'email.string' => 'The email address must be text.',
+            'email.email' => 'Please enter a valid email address.',
+            'email.max' => 'The email address may not be longer than 255 characters.',
         ]);
 
         return view('students.confirmation', [
