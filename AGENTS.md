@@ -45,3 +45,49 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+# Student Task Management System — Agent Instructions
+
+These project rules extend the Laravel setup guidance above; they do not replace it. If the two conflict, resolve the conflict explicitly and explain the decision.
+
+## Before You Build
+
+- Read `project-spec.md` before implementing any feature. Treat it as the source of truth for scope, requirements, and phase boundaries.
+- Do not implement features from a later roadmap phase than the one currently in progress.
+- Inspect existing code and conventions before editing; mimic the surrounding style, libraries, and patterns.
+
+## Conventions
+
+- Follow Laravel 13 conventions and first-party patterns.
+- Use MVC architecture: routes → controllers → Form Requests → Eloquent models → Blade views.
+- Keep controllers focused and thin. Put complex validation in Form Requests and authorization in Policies/Gates. Introduce services only where logic is shared or does not belong in a controller or model.
+- Use the Eloquent ORM instead of raw SQL when practical. Use query builder or raw SQL only when justified, and explain why.
+- Use Blade layouts and partials for shared UI structure.
+- Do not introduce unnecessary dependencies. Prefer first-party Laravel capabilities; justify any new package.
+
+## Safety and Quality
+
+- Follow security best practices: validate all input, hash passwords, keep CSRF enabled, control mass assignment, enforce authorization on every action, and never commit secrets.
+- Do not modify unrelated files. Keep changes scoped to the task.
+- Explain important implementation decisions, especially anything touching data modeling, authorization, dependencies, or deviations from the spec.
+
+## Workflow
+
+Follow **Plan → Review → Build → Verify**:
+
+1. **Plan** — describe the files to change and why; wait for approval when the task calls for it.
+2. **Review** — re-read the relevant code and the plan before writing.
+3. **Build** — implement the approved change only.
+4. **Verify** — run relevant checks.
+
+## Verification
+
+- Run relevant tests after implementation, e.g. `php artisan test`, and report the result. Add or update tests when behavior changes.
+- Run `php artisan route:list` or syntax checks when routes or PHP files change, as appropriate.
+- Confirm no unrelated files or the existing welcome route were changed unintentionally.
+
+## Git
+
+- Never commit unless explicitly requested.
+- Never use destructive git operations (force-push, reset --hard) unless explicitly requested.
+
