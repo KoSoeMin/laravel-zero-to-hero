@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DemoStudentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MiddlewareDemoController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,3 +32,7 @@ Route::prefix('demo')->name('demo.')->group(function (): void {
         ->parameters(['students' => 'demoStudent'])
         ->where(['demoStudent' => '[0-9]+']);
 });
+
+Route::get('/middleware-demo', [MiddlewareDemoController::class, 'index'])
+    ->middleware('demo.header')
+    ->name('middleware-demo');
