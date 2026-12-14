@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DemoStudentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
@@ -24,3 +25,9 @@ Route::match(['put', 'patch'], '/students/{student}', [StudentController::class,
 Route::delete('/students/{student}', [StudentController::class, 'destroy'])
     ->whereNumber('student')
     ->name('students.destroy');
+
+Route::prefix('demo')->name('demo.')->group(function (): void {
+    Route::resource('students', DemoStudentController::class)
+        ->parameters(['students' => 'demoStudent'])
+        ->where(['demoStudent' => '[0-9]+']);
+});
