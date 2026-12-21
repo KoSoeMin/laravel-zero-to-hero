@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TaskStatus;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
@@ -24,7 +25,7 @@ class TaskLocalScopeTest extends TestCase
         $tasks = Task::query()->todo()->get();
 
         $this->assertCount(2, $tasks);
-        $this->assertTrue($tasks->every(fn (Task $task): bool => $task->status === 'todo'));
+        $this->assertTrue($tasks->every(fn (Task $task): bool => $task->status === TaskStatus::Todo));
         $this->assertEqualsCanonicalizing(
             [$first->id, $second->id],
             $tasks->pluck('id')->all()
@@ -43,7 +44,7 @@ class TaskLocalScopeTest extends TestCase
         $tasks = Task::query()->done()->get();
 
         $this->assertCount(2, $tasks);
-        $this->assertTrue($tasks->every(fn (Task $task): bool => $task->status === 'done'));
+        $this->assertTrue($tasks->every(fn (Task $task): bool => $task->status === TaskStatus::Done));
         $this->assertEqualsCanonicalizing(
             [$first->id, $second->id],
             $tasks->pluck('id')->all()
@@ -62,7 +63,7 @@ class TaskLocalScopeTest extends TestCase
         $tasks = Task::query()->inProgress()->get();
 
         $this->assertCount(2, $tasks);
-        $this->assertTrue($tasks->every(fn (Task $task): bool => $task->status === 'in_progress'));
+        $this->assertTrue($tasks->every(fn (Task $task): bool => $task->status === TaskStatus::InProgress));
         $this->assertEqualsCanonicalizing(
             [$first->id, $second->id],
             $tasks->pluck('id')->all()
@@ -81,7 +82,7 @@ class TaskLocalScopeTest extends TestCase
         $tasks = Task::query()->status('in_progress')->get();
 
         $this->assertCount(2, $tasks);
-        $this->assertTrue($tasks->every(fn (Task $task): bool => $task->status === 'in_progress'));
+        $this->assertTrue($tasks->every(fn (Task $task): bool => $task->status === TaskStatus::InProgress));
         $this->assertEqualsCanonicalizing(
             [$first->id, $second->id],
             $tasks->pluck('id')->all()
@@ -146,7 +147,7 @@ class TaskLocalScopeTest extends TestCase
         $this->assertCount(1, $tasks);
         $this->assertTrue($tasks->contains($expected));
         $this->assertSame($firstProject->id, $tasks->first()->project_id);
-        $this->assertSame('todo', $tasks->first()->status);
+        $this->assertSame(TaskStatus::Todo, $tasks->first()->status);
     }
 
     private function makeProject(string $name = 'Project'): Project

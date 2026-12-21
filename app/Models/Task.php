@@ -2,15 +2,50 @@
 
 namespace App\Models;
 
+use App\Enums\TaskStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 #[Fillable(['title', 'description', 'status'])]
 class Task extends Model
 {
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => TaskStatus::class,
+        ];
+    }
+
+    /**
+     * Get the task's human-readable status label.
+     */
+    protected function statusLabel(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => $this->status->label(),
+        );
+    }
+
+    /**
+     * Normalize the task title before saving.
+     */
+    protected function title(): Attribute
+    {
+        return Attribute::make(
+            set: fn (string $value): string => Str::squish($value),
+        );
+    }
+
     /**
      * Get the project that owns the task.
      *
