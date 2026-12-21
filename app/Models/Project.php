@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\TaskStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'description', 'status'])]
 class Project extends Model
@@ -39,5 +41,21 @@ class Project extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    /**
+     * Mark the project and all of its tasks as completed atomically.
+     */
+    public function complete(): self
+    {
+        return DB::transaction(function (): self {
+            $this->update(['status' => 'completed']);
+
+            $this->tasks()->get()->each(function (Task $task): void {
+                $task->update(['status' => TaskStatus::Done]);
+            });
+
+            return $this->refresh();
+        });
     }
 }
