@@ -20,8 +20,8 @@ class TaskQueryPlanTest extends TestCase
 
         $owner = User::factory()->create();
         $project = $owner->projects()->create(['name' => 'Thesis']);
-        $matchingTask = $project->tasks()->create(['title' => 'Draft outline', 'status' => 'todo']);
-        $project->tasks()->create(['title' => 'Final draft', 'status' => 'done']);
+        $matchingTask = Task::factory()->for($project)->create(['title' => 'Draft outline', 'status' => 'todo']);
+        Task::factory()->for($project)->create(['title' => 'Final draft', 'status' => 'done']);
 
         [$tasks, $queryLog] = $this->captureQueries(fn () => Task::query()
             ->forProject($project)

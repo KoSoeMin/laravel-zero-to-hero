@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -18,11 +19,9 @@ class ProjectColumnSelectionTest extends TestCase
         $firstProject = $owner->projects()->create(['name' => 'First']);
         $secondProject = $owner->projects()->create(['name' => 'Second']);
 
-        $firstProject->tasks()->createMany([
-            ['title' => 'One'],
-            ['title' => 'Two'],
-        ]);
-        $secondProject->tasks()->create(['title' => 'Three']);
+        Task::factory()->for($firstProject)->create(['title' => 'One']);
+        Task::factory()->for($firstProject)->create(['title' => 'Two']);
+        Task::factory()->for($secondProject)->create(['title' => 'Three']);
 
         [$projects, $queryLog] = $this->captureQueries(fn () => Project::query()
             ->select(['id', 'user_id', 'name'])

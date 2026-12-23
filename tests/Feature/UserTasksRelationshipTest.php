@@ -140,6 +140,6 @@ class UserTasksRelationshipTest extends TestCase
 
     private function makeTask(Project $project, string $title = 'Task'): Task
     {
-        return $project->tasks()->create(['title' => $title]);
+        return Task::factory()->for($project)->create(['title' => $title]);
     }
 }

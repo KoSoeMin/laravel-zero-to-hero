@@ -3,16 +3,21 @@
 namespace App\Models;
 
 use App\Enums\TaskStatus;
+use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
-#[Fillable(['name', 'description', 'status'])]
+#[Fillable(['name', 'description'])]
 class Project extends Model
 {
+    /** @use HasFactory<ProjectFactory> */
+    use HasFactory;
+
     /**
      * Get the user that owns the project.
      *
@@ -44,18 +49,37 @@ class Project extends Model
     }
 
     /**
-     * Mark the project and all of its tasks as completed atomically.
+     * Mark all of the project's active tasks as completed atomically.
      */
     public function complete(): self
     {
         return DB::transaction(function (): self {
-            $this->update(['status' => 'completed']);
-
             $this->tasks()->get()->each(function (Task $task): void {
                 $task->update(['status' => TaskStatus::Done]);
             });
 
             return $this->refresh();
         });
+    }
+
+    /**
+     * Get the percentage of active tasks that are done.
+     */
+    public function progressPercentage(): int
+    {
+        $counts = $this->tasks()
+            ->selectRaw(
+                'count(*) as total_tasks, sum(case when status = ? then 1 else 0 end) as done_tasks',
+                [TaskStatus::Done->value]
+            )
+            ->first();
+
+        $total = (int) ($counts->total_tasks ?? 0);
+
+        if ($total === 0) {
+            return 0;
+        }
+
+        return (int) round(((int) ($counts->done_tasks ?? 0) / $total) * 100);
     }
 }

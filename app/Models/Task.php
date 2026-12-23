@@ -2,20 +2,26 @@
 
 namespace App\Models;
 
+use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use Database\Factories\TaskFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
-#[Fillable(['title', 'description', 'status'])]
+#[Fillable(['title', 'description', 'status', 'priority', 'due_date'])]
 class Task extends Model
 {
-    use SoftDeletes;
+    /** @use HasFactory<TaskFactory> */
+    use HasFactory, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -26,7 +32,31 @@ class Task extends Model
     {
         return [
             'status' => TaskStatus::class,
+            'priority' => TaskPriority::class,
         ];
+    }
+
+    /**
+     * Get the task's due date as a date-only Carbon instance.
+     */
+    protected function dueDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?Carbon => $value === null
+                ? null
+                : Carbon::parse($value)->startOfDay(),
+            set: function (DateTimeInterface|string|null $value): ?string {
+                if ($value === null) {
+                    return null;
+                }
+
+                $dueDate = $value instanceof DateTimeInterface
+                    ? Carbon::instance($value)
+                    : Carbon::parse($value);
+
+                return $dueDate->toDateString();
+            },
+        );
     }
 
     /**
@@ -57,6 +87,26 @@ class Task extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * Get the user who created the task.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    /**
+     * Get the user assigned to the task.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
     }
 
     /**

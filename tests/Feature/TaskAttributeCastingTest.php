@@ -81,7 +81,7 @@ class TaskAttributeCastingTest extends TestCase
 
     private function makeTask(Project $project, string $title = 'Task', string $status = 'todo'): Task
     {
-        return $project->tasks()->create([
+        return Task::factory()->for($project)->create([
             'title' => $title,
             'status' => $status,
         ]);

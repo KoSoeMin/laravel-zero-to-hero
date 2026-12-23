@@ -141,6 +141,9 @@ class TaskSoftDeleteTest extends TestCase
 
     private function makeTask(Project $project, string $title, string $status = 'todo'): Task
     {
-        return $project->tasks()->create(['title' => $title, 'status' => $status]);
+        return Task::factory()->for($project)->create([
+            'title' => $title,
+            'status' => $status,
+        ]);
     }
 }

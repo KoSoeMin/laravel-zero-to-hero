@@ -16,21 +16,21 @@ class ProjectUpdateDeleteTest extends TestCase
         $user = User::factory()->create();
         $project = $user->projects()->create([
             'name' => 'Old Name',
-            'status' => 'pending',
+            'description' => 'Old description',
         ]);
 
         $project->update([
             'name' => 'New Name',
-            'status' => 'completed',
+            'description' => 'New description',
         ]);
 
         $this->assertDatabaseHas('projects', [
             'id' => $project->id,
             'name' => 'New Name',
-            'status' => 'completed',
+            'description' => 'New description',
         ]);
         $this->assertSame('New Name', $project->fresh()->name);
-        $this->assertSame('completed', $project->fresh()->status);
+        $this->assertSame('New description', $project->fresh()->description);
     }
 
     public function test_a_project_name_can_be_updated_with_property_assignment_and_save(): void
@@ -38,7 +38,6 @@ class ProjectUpdateDeleteTest extends TestCase
         $user = User::factory()->create();
         $project = $user->projects()->create([
             'name' => 'Original Name',
-            'status' => 'pending',
         ]);
 
         $project->name = 'Assigned Name';

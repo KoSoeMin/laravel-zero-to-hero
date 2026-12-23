@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -22,11 +23,9 @@ class PaginatedProjectQueryCountTest extends TestCase
         $secondOwner->projects()->create(['name' => 'Project 3']);
         $secondOwner->projects()->create(['name' => 'Project 4']);
 
-        $firstProject->tasks()->createMany([
-            ['title' => 'Task 1'],
-            ['title' => 'Task 2'],
-        ]);
-        $secondProject->tasks()->create(['title' => 'Task 3']);
+        Task::factory()->for($firstProject)->create(['title' => 'Task 1']);
+        Task::factory()->for($firstProject)->create(['title' => 'Task 2']);
+        Task::factory()->for($secondProject)->create(['title' => 'Task 3']);
 
         [$projects, $queryLog] = $this->captureQueries(fn () => Project::query()
             ->with('user')

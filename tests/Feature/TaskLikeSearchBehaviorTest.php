@@ -16,9 +16,9 @@ class TaskLikeSearchBehaviorTest extends TestCase
     public function test_search_scope_matches_term_inside_title_with_leading_wildcard_binding(): void
     {
         $project = $this->makeProject();
-        $prefixTask = $project->tasks()->create(['title' => 'Thesis Draft']);
-        $middleTask = $project->tasks()->create(['title' => 'Draft Thesis']);
-        $project->tasks()->create(['title' => 'Lab Report']);
+        $prefixTask = Task::factory()->for($project)->create(['title' => 'Thesis Draft']);
+        $middleTask = Task::factory()->for($project)->create(['title' => 'Draft Thesis']);
+        Task::factory()->for($project)->create(['title' => 'Lab Report']);
 
         [$tasks, $queryLog] = $this->captureQueries(fn () => Task::query()
             ->search('Thesis')
@@ -35,9 +35,9 @@ class TaskLikeSearchBehaviorTest extends TestCase
     public function test_prefix_like_matches_only_titles_starting_with_term(): void
     {
         $project = $this->makeProject();
-        $prefixTask = $project->tasks()->create(['title' => 'Thesis Draft']);
-        $project->tasks()->create(['title' => 'Draft Thesis']);
-        $project->tasks()->create(['title' => 'Lab Report']);
+        $prefixTask = Task::factory()->for($project)->create(['title' => 'Thesis Draft']);
+        Task::factory()->for($project)->create(['title' => 'Draft Thesis']);
+        Task::factory()->for($project)->create(['title' => 'Lab Report']);
 
         [$tasks, $queryLog] = $this->captureQueries(fn () => Task::query()
             ->where('title', 'like', 'Thesis%')

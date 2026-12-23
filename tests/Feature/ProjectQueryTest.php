@@ -11,56 +11,56 @@ class ProjectQueryTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_where_filters_projects_by_status(): void
+    public function test_where_filters_projects_by_name(): void
     {
         $user = User::factory()->create();
         $user->projects()->createMany([
-            ['name' => 'Pending One', 'status' => 'pending'],
-            ['name' => 'Pending Two', 'status' => 'pending'],
-            ['name' => 'Completed', 'status' => 'completed'],
+            ['name' => 'Alpha'],
+            ['name' => 'Alpha'],
+            ['name' => 'Beta'],
         ]);
 
-        $projects = Project::where('status', 'pending')->get();
+        $projects = Project::where('name', 'Alpha')->get();
 
         $this->assertCount(2, $projects);
-        $this->assertTrue($projects->every(fn (Project $project): bool => $project->status === 'pending'));
+        $this->assertTrue($projects->every(fn (Project $project): bool => $project->name === 'Alpha'));
     }
 
     public function test_multiple_where_conditions_use_and_logic(): void
     {
         $user = User::factory()->create();
         $user->projects()->createMany([
-            ['name' => 'Alpha', 'status' => 'pending'],
-            ['name' => 'Alpha', 'status' => 'completed'],
-            ['name' => 'Beta', 'status' => 'pending'],
+            ['name' => 'Alpha', 'description' => 'First'],
+            ['name' => 'Alpha', 'description' => 'Second'],
+            ['name' => 'Beta', 'description' => 'First'],
         ]);
 
         $projects = Project::where('name', 'Alpha')
-            ->where('status', 'pending')
+            ->where('description', 'First')
             ->get();
 
         $this->assertCount(1, $projects);
         $this->assertSame('Alpha', $projects->first()->name);
-        $this->assertSame('pending', $projects->first()->status);
+        $this->assertSame('First', $projects->first()->description);
     }
 
-    public function test_or_where_returns_projects_matching_either_status(): void
+    public function test_or_where_returns_projects_matching_either_name(): void
     {
         $user = User::factory()->create();
         $user->projects()->createMany([
-            ['name' => 'Pending', 'status' => 'pending'],
-            ['name' => 'In Progress', 'status' => 'in_progress'],
-            ['name' => 'Completed', 'status' => 'completed'],
+            ['name' => 'Alpha'],
+            ['name' => 'Gamma'],
+            ['name' => 'Beta'],
         ]);
 
-        $projects = Project::where('status', 'pending')
-            ->orWhere('status', 'completed')
+        $projects = Project::where('name', 'Alpha')
+            ->orWhere('name', 'Beta')
             ->get();
 
         $this->assertCount(2, $projects);
         $this->assertEqualsCanonicalizing(
-            ['pending', 'completed'],
-            $projects->pluck('status')->all()
+            ['Alpha', 'Beta'],
+            $projects->pluck('name')->all()
         );
     }
 
@@ -68,16 +68,16 @@ class ProjectQueryTest extends TestCase
     {
         $user = User::factory()->create();
         $user->projects()->createMany([
-            ['name' => 'Alpha', 'status' => 'pending'],
-            ['name' => 'Beta', 'status' => 'completed'],
-            ['name' => 'Alpha', 'status' => 'completed'],
-            ['name' => 'Beta', 'status' => 'pending'],
+            ['name' => 'Alpha', 'description' => 'First'],
+            ['name' => 'Beta', 'description' => 'Second'],
+            ['name' => 'Alpha', 'description' => 'Third'],
+            ['name' => 'Beta', 'description' => 'First'],
         ]);
 
         $projects = Project::where('name', 'Alpha')
             ->where(function ($query): void {
-                $query->where('status', 'pending')
-                    ->orWhere('status', 'completed');
+                $query->where('description', 'First')
+                    ->orWhere('description', 'Third');
             })
             ->get();
 
@@ -121,37 +121,37 @@ class ProjectQueryTest extends TestCase
         $this->assertCount(2, $projects);
     }
 
-    public function test_where_in_returns_projects_with_either_status(): void
+    public function test_where_in_returns_projects_with_either_name(): void
     {
         $user = User::factory()->create();
         $user->projects()->createMany([
-            ['name' => 'Pending', 'status' => 'pending'],
-            ['name' => 'Done', 'status' => 'done'],
-            ['name' => 'In Progress', 'status' => 'in_progress'],
+            ['name' => 'Alpha'],
+            ['name' => 'Gamma'],
+            ['name' => 'Beta'],
         ]);
 
-        $projects = Project::whereIn('status', ['pending', 'done'])->get();
+        $projects = Project::whereIn('name', ['Alpha', 'Beta'])->get();
 
         $this->assertCount(2, $projects);
         $this->assertEqualsCanonicalizing(
-            ['pending', 'done'],
-            $projects->pluck('status')->all()
+            ['Alpha', 'Beta'],
+            $projects->pluck('name')->all()
         );
     }
 
-    public function test_where_not_excludes_projects_with_done_status(): void
+    public function test_where_not_excludes_projects_with_the_given_name(): void
     {
         $user = User::factory()->create();
         $user->projects()->createMany([
-            ['name' => 'Pending', 'status' => 'pending'],
-            ['name' => 'Done', 'status' => 'done'],
-            ['name' => 'Completed', 'status' => 'completed'],
+            ['name' => 'Alpha'],
+            ['name' => 'Gamma'],
+            ['name' => 'Beta'],
         ]);
 
-        $projects = Project::whereNot('status', 'done')->get();
+        $projects = Project::whereNot('name', 'Gamma')->get();
 
         $this->assertCount(2, $projects);
-        $this->assertFalse($projects->contains(fn (Project $project): bool => $project->status === 'done'));
+        $this->assertFalse($projects->contains(fn (Project $project): bool => $project->name === 'Gamma'));
     }
 
     public function test_where_like_filters_project_names_by_keyword(): void

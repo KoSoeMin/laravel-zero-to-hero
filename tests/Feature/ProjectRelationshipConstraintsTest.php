@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -124,9 +125,9 @@ class ProjectRelationshipConstraintsTest extends TestCase
         $beta = $owner->projects()->create(['name' => 'Beta']);
         $gamma = $owner->projects()->create(['name' => 'Gamma']);
 
-        $alpha->tasks()->create(['title' => 'Alpha Done One', 'status' => 'done']);
-        $alpha->tasks()->create(['title' => 'Alpha Done Two', 'status' => 'done']);
-        $beta->tasks()->create(['title' => 'Beta Todo', 'status' => 'todo']);
+        Task::factory()->for($alpha)->create(['title' => 'Alpha Done One', 'status' => 'done']);
+        Task::factory()->for($alpha)->create(['title' => 'Alpha Done Two', 'status' => 'done']);
+        Task::factory()->for($beta)->create(['title' => 'Beta Todo', 'status' => 'todo']);
 
         $alpha->members()->attach($member);
 

@@ -25,7 +25,6 @@ class ProjectCreateReadTest extends TestCase
             'name' => 'Thesis',
             'description' => 'Final year thesis project',
             'user_id' => $user->id,
-            'status' => 'pending',
         ]);
         $this->assertTrue($project->exists);
         $this->assertSame($user->id, $project->user_id);
@@ -60,21 +59,20 @@ class ProjectCreateReadTest extends TestCase
         $this->assertSame('Gamma', $project->name);
     }
 
-    public function test_pending_projects_can_be_retrieved(): void
+    public function test_projects_can_be_created_with_a_name_and_description_only(): void
     {
         $user = User::factory()->create();
-        $user->projects()->create(['name' => 'Pending One', 'status' => 'pending']);
-        $user->projects()->create(['name' => 'Pending Two', 'status' => 'pending']);
-        $user->projects()->create(['name' => 'Completed', 'status' => 'completed']);
+        $user->projects()->createMany([
+            ['name' => 'Alpha', 'description' => 'First project'],
+            ['name' => 'Beta', 'description' => null],
+        ]);
 
-        $pending = Project::where('status', 'pending')->get();
+        $projects = Project::query()->orderBy('id')->get();
 
-        $this->assertCount(2, $pending);
-        $this->assertTrue($pending->every(fn (Project $project): bool => $project->status === 'pending'));
-        $this->assertEqualsCanonicalizing(
-            ['Pending One', 'Pending Two'],
-            $pending->pluck('name')->all()
-        );
+        $this->assertCount(2, $projects);
+        $this->assertSame('Alpha', $projects->first()->name);
+        $this->assertSame('First project', $projects->first()->description);
+        $this->assertNull($projects->last()->description);
     }
 
     public function test_find_returns_null_for_a_missing_project(): void

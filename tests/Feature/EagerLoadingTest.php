@@ -68,10 +68,8 @@ class EagerLoadingTest extends TestCase
         foreach ($owners as $index => $owner) {
             $project = $owner->projects()->create(['name' => 'Project '.($index + 1)]);
 
-            $project->tasks()->createMany([
-                ['title' => 'Task One'],
-                ['title' => 'Task Two'],
-            ]);
+            Task::factory()->for($project)->create(['title' => 'Task One']);
+            Task::factory()->for($project)->create(['title' => 'Task Two']);
         }
 
         $projects = Project::query()->orderBy('id')->get();
@@ -107,7 +105,7 @@ class EagerLoadingTest extends TestCase
         );
 
         foreach ($projects as $project) {
-            $project->tasks()->create(['title' => $project->name.' Task']);
+            Task::factory()->for($project)->create(['title' => $project->name.' Task']);
         }
 
         $this->startQueryLog();
@@ -136,11 +134,9 @@ class EagerLoadingTest extends TestCase
         $second = $owner->projects()->create(['name' => 'Second']);
         $owner->projects()->create(['name' => 'Third']);
 
-        $first->tasks()->createMany([
-            ['title' => 'One'],
-            ['title' => 'Two'],
-        ]);
-        $second->tasks()->create(['title' => 'Three']);
+        Task::factory()->for($first)->create(['title' => 'One']);
+        Task::factory()->for($first)->create(['title' => 'Two']);
+        Task::factory()->for($second)->create(['title' => 'Three']);
 
         $this->startQueryLog();
 
