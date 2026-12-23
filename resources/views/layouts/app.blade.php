@@ -11,7 +11,7 @@
     <body class="min-h-screen bg-gray-100 text-gray-900 antialiased">
         @include('partials.navbar')
 
-        <main class="mx-auto max-w-3xl px-6 py-8">
+        <main class="mx-auto max-w-7xl px-6 py-8">
             @yield('content')
         </main>
 

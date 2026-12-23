@@ -1,58 +1,228 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Student Task Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel web application for planning, organizing, and tracking academic work. Students can organize courses, assignments, and thesis work into projects, then manage tasks through a Todo, In Progress, and Done workflow.
 
-## About Laravel
+## Current Implementation Status
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+This repository is currently at **Phase 1: application shell**. The Laravel foundation, initial product shell, and Eloquent domain foundation are in place.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+The following product features are **not implemented yet**:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Authentication and account management
+- Project and task CRUD through the web interface
+- Kanban board
+- Task assignment, priority, and deadline workflows
+- Dashboard analytics
+- Roles and policy enforcement
+- REST API, Sanctum, and React client
 
-## Learning Laravel
+The existing project/task models, migrations, and model-layer tests are a foundation for upcoming phases. They are not exposed as working product features yet.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Current Features
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Welcome page at `/`
+- Product shell routes:
+  - `/dashboard` — dashboard placeholder
+  - `/projects` — projects placeholder
+- Shared Blade layout, navigation, footer, and reusable button component
+- Initial Eloquent models and migrations for users, projects, project memberships, and tasks
+- Model and query test suite covering the existing Eloquent foundation
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Planned Features
 
-## Agentic Development
+- User registration, login, and logout
+- Project CRUD with ownership and membership rules
+- Task CRUD with status, priority, due date, assignee, and creator
+- Kanban board grouped by task status
+- Task assignment to eligible project members
+- Overdue indicators, filtering, and sorting
+- Dashboard summaries and project progress
+- Role-based authorization with policies and gates
+- Automated feature tests for the complete web workflow
+- Optional post-MVP REST API with Sanctum and a React client
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Technology Stack
+
+- PHP 8.3+
+- Laravel 13
+- Blade
+- MySQL
+- Vite
+- Tailwind CSS 4
+- PHPUnit
+
+## Architecture Overview
+
+The application follows Laravel's MVC conventions:
+
+- **Routes** — `routes/web.php`
+- **Controllers** — `app/Http/Controllers`
+- **Models** — `app/Models`
+- **Blade views** — `resources/views`
+- **Migrations** — `database/migrations`
+- **Tests** — `tests`
+
+Planned additions follow the same structure:
+
+- Form Requests for validation
+- Policies/Gates for authorization
+- Blade partials and components for shared UI
+- Eloquent API Resources if the optional API phase is implemented
+
+## Planned Role and Authorization Model
+
+- **System Admin** — global oversight of projects and tasks; stored on `users.role`
+- **Project Owner** — the user referenced by `projects.user_id`; full project control
+- **Project Member** — collaborator stored in `project_user`; can view projects and update assigned task progress
+
+Authorization is planned to be enforced through policies and gates on every project and task action, not through hidden UI controls.
+
+## Database Overview
+
+Current migrations provide:
+
+- `users`
+- `projects`
+- `project_user`
+- `tasks`
+- Laravel cache, jobs, sessions, and password reset tables
+
+Planned schema work includes task priority, due date, assignee, creator, user role, and supporting indexes. Project lifecycle and deletion rules are defined in the project roadmap.
+
+## Requirements
+
+- PHP 8.3 or newer with required Laravel extensions
+- Composer
+- MySQL
+- Node.js and npm
+- Git
+
+## Local Setup
+
+1. Clone the repository and enter the project directory.
+
+2. Install PHP dependencies:
+
+   ```bash
+   composer install
+   ```
+
+3. Create the environment file from the example:
+
+   ```bash
+   # Windows
+   copy .env.example .env
+
+   # macOS / Linux
+   cp .env.example .env
+   ```
+
+4. Generate the application key:
+
+   ```bash
+   php artisan key:generate
+   ```
+
+5. Create a MySQL database named `student_task_manager` and update the `DB_*` values in `.env` if your local MySQL credentials differ.
+
+6. Run the database migrations:
+
+   ```bash
+   php artisan migrate
+   ```
+
+   The current `DatabaseSeeder` creates a placeholder test user and is optional:
+
+   ```bash
+   php artisan db:seed
+   ```
+
+7. Install frontend dependencies and build assets:
+
+   ```bash
+   npm install
+   npm run build
+   ```
+
+8. Start the development server:
+
+   ```bash
+   php artisan serve
+   ```
+
+   For frontend development with Vite:
+
+   ```bash
+   npm run dev
+   ```
+
+## Environment Configuration
+
+- Copy `.env.example` to `.env`; never commit `.env`.
+- `.env.example` uses safe local MySQL defaults and contains no real credentials.
+- Set `APP_DEBUG=false` in production.
+- Generate and protect `APP_KEY` in every environment.
+- Configure production database, mail, session, and cache settings through environment variables or the hosting platform's secret store.
+
+## Running Tests
+
+Run the PHPUnit test suite:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Or through the Composer script:
 
-## Contributing
+```bash
+composer test
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The test suite uses SQLite in-memory by default, as configured in `phpunit.xml`. The local application is configured for MySQL.
 
-## Code of Conduct
+## Project Structure
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```text
+app/
+  Enums/                 Domain enums
+  Http/Controllers/      HTTP controllers
+  Models/                Eloquent models
+  Providers/             Service providers
+database/
+  factories/             Model factories
+  migrations/            Database migrations
+  seeders/               Database seeders
+resources/
+  views/                 Blade templates
+routes/
+  web.php                Web routes
+tests/
+  Feature/               HTTP and application feature tests
+  Unit/                  Unit tests
+```
 
-## Security Vulnerabilities
+## Roadmap
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. **Phase 1 — Application shell:** clean up learning demos, establish product routes, layout, navigation, and baseline tests.
+2. **Phase 2 — Schema and domain foundation:** complete task fields, roles, relationships, factories, and model tests.
+3. **Phase 3 — Authentication and authorization:** registration, login, logout, policies, and ownership scoping.
+4. **Phase 4 — Project and task CRUD:** validated web forms, ownership rules, soft deletion, and restoration.
+5. **Phase 5 — Kanban and productivity features:** assignment, priority, deadlines, filters, dashboard summaries.
+6. **Phase 6 — Hardening and deployment readiness:** expanded tests, documentation, performance review, and production setup.
+7. **Phase 7 — Optional API and React:** Sanctum API resources and a React client after the web MVP is complete.
 
-## License
+## Security and Production Notes
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Passwords are hashed using Laravel's hashing facilities.
+- Web state-changing forms use CSRF protection.
+- Mass assignment is restricted on models.
+- Authorization will be enforced with policies and gates on every project and task action.
+- Authentication rate limiting and secure session configuration will be added with the auth phase.
+- Secrets belong in `.env` or the deployment platform's secret store and must never be committed.
+- Production deployments must disable debug mode, use HTTPS, configure secure cookies, and run built frontend assets.
+
+## License and Credits
+
+This project is open-sourced software licensed under the MIT license.
+
+Built with [Laravel](https://laravel.com), [Tailwind CSS](https://tailwindcss.com), and [Vite](https://vite.dev).

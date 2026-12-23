@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\View\View;
 
-class HomeController extends Controller
+class DashboardController extends Controller
 {
     public function index(): View
     {
-        return view('home', [
-            'title' => 'Home',
+        return view('dashboard', [
+            'title' => 'Dashboard',
         ]);
     }
 }
