@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 
 #[Fillable(['name', 'description'])]
 class Project extends Model
@@ -83,6 +84,47 @@ class Project extends Model
         } catch (UniqueConstraintViolationException) {
             return false;
         }
+    }
+
+    /**
+     * Remove a member from the project and unassign their project tasks atomically.
+     *
+     * @return bool True when a membership was removed, false when the user was not a member.
+     */
+    public function removeMember(User $member): bool
+    {
+        return DB::transaction(function () use ($member): bool {
+            $project = static::query()
+                ->whereKey($this->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ((int) $project->user_id === (int) $member->getKey()) {
+                throw new LogicException('The project owner cannot be removed.');
+            }
+
+            $membership = DB::table('project_user')
+                ->where('project_id', $project->getKey())
+                ->where('user_id', $member->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if ($membership === null) {
+                return false;
+            }
+
+            Task::withTrashed()
+                ->where('project_id', $project->getKey())
+                ->where('assignee_id', $member->getKey())
+                ->update(['assignee_id' => null]);
+
+            DB::table('project_user')
+                ->where('project_id', $project->getKey())
+                ->where('user_id', $member->getKey())
+                ->delete();
+
+            return true;
+        });
     }
 
     /**

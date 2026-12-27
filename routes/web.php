@@ -59,6 +59,12 @@ Route::post('/projects/{project}/members', [ProjectMemberController::class, 'sto
     ->whereNumber('project')
     ->name('projects.members.store');
 
+Route::delete('/projects/{project}/members/{user}', [ProjectMemberController::class, 'destroy'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->whereNumber('user')
+    ->name('projects.members.destroy');
+
 Route::get('/projects/{project}', [ProjectController::class, 'show'])
     ->middleware('auth')
     ->whereNumber('project')

@@ -45,11 +45,47 @@
                 @else
                     <ul class="mt-3 divide-y divide-gray-100">
                         @foreach ($project->members->sortBy('name') as $member)
-                            <li class="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                                <span class="font-medium text-gray-900">{{ $member->name }}</span>
-                                <a href="mailto:{{ $member->email }}" class="text-sm text-emerald-700 hover:text-emerald-900">
-                                    {{ $member->email }}
-                                </a>
+                            <li class="py-3 first:pt-0 last:pb-0">
+                                <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                                    <span class="font-medium text-gray-900">{{ $member->name }}</span>
+                                    <a href="mailto:{{ $member->email }}" class="text-sm text-emerald-700 hover:text-emerald-900">
+                                        {{ $member->email }}
+                                    </a>
+                                </div>
+
+                                @can('manageMembers', $project)
+                                    @if ((int) $member->id !== (int) $project->user_id)
+                                        <details class="mt-2 rounded-md border border-red-200">
+                                            <summary class="cursor-pointer rounded-md px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                                                Remove member
+                                            </summary>
+
+                                            <div class="border-t border-red-200 p-3">
+                                                <p id="remove-member-warning-{{ $member->id }}" class="text-sm text-gray-700">
+                                                    Removing this member only removes their membership from this project. Their user account remains. All tasks assigned to {{ $member->name }} in this project, including trashed tasks, will be unassigned rather than deleted.
+                                                </p>
+
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('projects.members.destroy', [$project, $member]) }}"
+                                                    aria-describedby="remove-member-warning-{{ $member->id }}"
+                                                    class="mt-4"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button
+                                                        type="submit"
+                                                        aria-label="Remove {{ $member->name }} from project"
+                                                        class="inline-flex items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                                                    >
+                                                        Remove member
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </details>
+                                    @endif
+                                @endcan
                             </li>
                         @endforeach
                     </ul>

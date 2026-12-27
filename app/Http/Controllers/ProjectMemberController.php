@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DestroyProjectMemberRequest;
 use App\Http\Requests\StoreProjectMemberRequest;
 use App\Models\Project;
 use App\Models\User;
@@ -28,5 +29,25 @@ class ProjectMemberController extends Controller
         return redirect()
             ->route('projects.show', $project)
             ->with('status', 'Member added successfully.');
+    }
+
+    /**
+     * Remove a member from the project and unassign their project tasks.
+     */
+    public function destroy(DestroyProjectMemberRequest $request, Project $project, int $user): RedirectResponse
+    {
+        if ($user === (int) $project->user_id) {
+            abort(403);
+        }
+
+        $member = User::query()->findOrFail($user);
+
+        if (! $project->removeMember($member)) {
+            abort(404);
+        }
+
+        return redirect()
+            ->route('projects.show', $project)
+            ->with('status', 'Member removed successfully.');
     }
 }
