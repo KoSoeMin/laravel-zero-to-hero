@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'description'])]
@@ -66,6 +67,22 @@ class Project extends Model
                     $query->whereKey($user->getKey());
                 });
         });
+    }
+
+    /**
+     * Add a user as a member unless they are already attached.
+     *
+     * @return bool True when a new membership was created, false when the user was already a member.
+     */
+    public function addMember(User $user): bool
+    {
+        try {
+            $this->members()->attach($user);
+
+            return true;
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
     }
 
     /**

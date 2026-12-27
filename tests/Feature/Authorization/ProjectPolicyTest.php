@@ -71,4 +71,18 @@ class ProjectPolicyTest extends TestCase
         $this->assertTrue($admin->can('update', $project));
         $this->assertTrue($admin->can('delete', $project));
     }
+
+    public function test_owner_and_admin_can_manage_members_but_member_and_unrelated_student_cannot(): void
+    {
+        $owner = User::factory()->student()->create();
+        $admin = User::factory()->admin()->create();
+        $member = User::factory()->student()->create();
+        $unrelatedStudent = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->hasAttached($member, [], 'members')->create();
+
+        $this->assertTrue($owner->can('manageMembers', $project));
+        $this->assertTrue($admin->can('manageMembers', $project));
+        $this->assertFalse($member->can('manageMembers', $project));
+        $this->assertFalse($unrelatedStudent->can('manageMembers', $project));
+    }
 }

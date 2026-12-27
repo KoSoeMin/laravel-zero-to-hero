@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectMemberController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -52,6 +53,11 @@ Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])
     ->middleware('auth')
     ->whereNumber('project')
     ->name('projects.destroy');
+
+Route::post('/projects/{project}/members', [ProjectMemberController::class, 'store'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('projects.members.store');
 
 Route::get('/projects/{project}', [ProjectController::class, 'show'])
     ->middleware('auth')

@@ -176,7 +176,7 @@ class ProjectDetailTest extends TestCase
         ]);
     }
 
-    public function test_detail_shows_owner_edit_and_delete_controls_without_membership_or_task_list_controls(): void
+    public function test_detail_shows_owner_edit_delete_and_add_member_controls_without_removal_or_task_list_controls(): void
     {
         $owner = User::factory()->student()->create();
         $project = Project::factory()->for($owner)->create();
@@ -192,10 +192,11 @@ class ProjectDetailTest extends TestCase
             ->assertSee('Delete project')
             ->assertSee(route('projects.destroy', $project), false)
             ->assertSee('Delete project permanently')
+            ->assertSee('Add member')
+            ->assertSee(route('projects.members.store', $project), false)
             ->assertSee('name="_token"', false)
             ->assertSee('name="_method" value="DELETE"', false)
             ->assertDontSee('Create project')
-            ->assertDontSee('Add member')
             ->assertDontSee('Remove member')
             ->assertDontSee('Task That Must Not Be Listed');
     }
@@ -220,7 +221,9 @@ class ProjectDetailTest extends TestCase
             ->assertSee('viewing.member@example.test')
             ->assertDontSee('Edit project')
             ->assertDontSee(route('projects.edit', $project), false)
-            ->assertDontSee('Delete project');
+            ->assertDontSee('Delete project')
+            ->assertDontSee('Add member')
+            ->assertDontSee(route('projects.members.store', $project), false);
     }
 
     public function test_detail_shows_edit_control_to_admin_for_another_owners_project(): void
@@ -236,7 +239,9 @@ class ProjectDetailTest extends TestCase
             ->assertOk()
             ->assertSee('Admin Viewable Project')
             ->assertSee('Edit project')
-            ->assertSee(route('projects.edit', $project), false);
+            ->assertSee(route('projects.edit', $project), false)
+            ->assertSee('Add member')
+            ->assertSee(route('projects.members.store', $project), false);
     }
 
     public function test_member_information_is_escaped(): void

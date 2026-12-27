@@ -54,6 +54,61 @@
                         @endforeach
                     </ul>
                 @endif
+
+                @can('manageMembers', $project)
+                    @php
+                        $memberEmailValue = old('email', '');
+                        $memberEmailValue = is_string($memberEmailValue) ? $memberEmailValue : '';
+                    @endphp
+
+                    <div class="mt-6 border-t border-gray-200 pt-6">
+                        <h3 class="text-base font-semibold">Add member</h3>
+                        <p class="mt-1 text-sm text-gray-600">
+                            Add an existing registered user by email address. The project owner cannot be added as a member.
+                        </p>
+
+                        @if ($errors->any())
+                            <div role="alert" class="mt-4 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                                <p class="font-semibold">Please fix the following errors:</p>
+                                <ul class="mt-2 list-disc space-y-1 pl-5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <form method="POST" action="{{ route('projects.members.store', $project) }}" class="mt-4 space-y-4">
+                            @csrf
+
+                            <div>
+                                <label for="member-email" class="block text-sm font-medium text-gray-700">
+                                    Member email <span class="text-red-600" aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    id="member-email"
+                                    name="email"
+                                    type="email"
+                                    value="{{ $memberEmailValue }}"
+                                    required
+                                    maxlength="255"
+                                    autocomplete="off"
+                                    aria-describedby="member-email-help{{ $errors->has('email') ? ' member-email-error' : '' }}"
+                                    @error('email') aria-invalid="true" @enderror
+                                    class="mt-1 block w-full rounded-md border @error('email') border-red-500 @else border-gray-300 @enderror px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                >
+                                <p id="member-email-help" class="mt-1 text-sm text-gray-500">
+                                    Enter the email address of an existing registered user.
+                                </p>
+                                @error('email')
+                                    <p id="member-email-error" class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <x-button type="submit">Add member</x-button>
+                        </form>
+                    </div>
+                @endcan
             </section>
 
             <section class="rounded-lg border border-gray-200 bg-white p-6 lg:col-span-3">

@@ -49,4 +49,12 @@ class ProjectPolicy
     {
         return $user->isAdmin() || (int) $project->user_id === (int) $user->getKey();
     }
+
+    /**
+     * Determine whether the user can manage the project's members.
+     */
+    public function manageMembers(User $user, Project $project): bool
+    {
+        return $user->isAdmin() || (int) $project->user_id === (int) $user->getKey();
+    }
 }
