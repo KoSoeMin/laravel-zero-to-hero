@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\TaskStatus;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +48,24 @@ class Project extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    /**
+     * Limit the query to projects the user owns or belongs to as a member.
+     */
+    #[Scope]
+    public function visibleTo(Builder $query, User $user): void
+    {
+        if ($user->isAdmin()) {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($user): void {
+            $query->where('user_id', $user->getKey())
+                ->orWhereHas('members', function (Builder $query) use ($user): void {
+                    $query->whereKey($user->getKey());
+                });
+        });
     }
 
     /**

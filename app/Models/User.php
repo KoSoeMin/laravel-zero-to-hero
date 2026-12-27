@@ -35,6 +35,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Determine whether the user is an administrator.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    /**
      * Get the projects belonging to the user.
      *
      * @return HasMany<Project, $this>
