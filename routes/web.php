@@ -29,3 +29,8 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::get('/projects', [ProjectController::class, 'index'])
     ->middleware('auth')
     ->name('projects.index');
+
+Route::get('/projects/{project}', [ProjectController::class, 'show'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('projects.show');

@@ -1,0 +1,214 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Project;
+use App\Models\Task;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ProjectDetailTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_detail_renders_project_owner_and_member_information(): void
+    {
+        $owner = User::factory()->student()->create([
+            'name' => 'Owner Person',
+            'email' => 'owner.detail@example.test',
+        ]);
+        $firstMember = User::factory()->student()->create([
+            'name' => 'Member One',
+            'email' => 'member.one@example.test',
+        ]);
+        $secondMember = User::factory()->student()->create([
+            'name' => 'Member Two',
+            'email' => 'member.two@example.test',
+        ]);
+        $project = Project::factory()->for($owner)->create([
+            'name' => 'Team Thesis',
+            'description' => 'A shared thesis project.',
+        ]);
+        $project->members()->attach([$firstMember->id, $secondMember->id]);
+
+        $this->actingAs($owner)
+            ->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertViewIs('projects.show')
+            ->assertSee('Team Thesis')
+            ->assertSee('A shared thesis project.')
+            ->assertSee(route('projects.index'), false)
+            ->assertSee('Owner')
+            ->assertSee('Owner Person')
+            ->assertSee('Member One')
+            ->assertSee('Member Two')
+            ->assertSee('member.one@example.test')
+            ->assertSee('member.two@example.test')
+            ->assertDontSee('owner.detail@example.test');
+    }
+
+    public function test_owner_is_shown_separately_and_is_not_automatically_a_member(): void
+    {
+        $owner = User::factory()->student()->create([
+            'name' => 'Only Owner',
+        ]);
+        $member = User::factory()->student()->create([
+            'name' => 'Attached Member',
+        ]);
+        $project = Project::factory()->for($owner)->create([
+            'name' => 'Ownership Project',
+            'description' => null,
+        ]);
+        $project->members()->attach($member);
+
+        $response = $this->actingAs($member)
+            ->get(route('projects.show', $project));
+
+        $response->assertOk()
+            ->assertSee('Only Owner')
+            ->assertSee('Attached Member');
+
+        $this->assertSame(1, substr_count($response->getContent(), e($owner->name)));
+    }
+
+    public function test_detail_shows_empty_member_state_and_fallback_description(): void
+    {
+        $owner = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create([
+            'name' => 'Bare Project',
+            'description' => null,
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertSee('No description provided.')
+            ->assertSee('No members have been added yet.');
+    }
+
+    public function test_detail_renders_task_status_counts_and_progress(): void
+    {
+        $owner = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        Task::factory()->for($project)->todo()->create();
+        Task::factory()->for($project)->inProgress()->create();
+        Task::factory()->for($project)->done()->count(2)->create();
+
+        $response = $this->actingAs($owner)
+            ->get(route('projects.show', $project));
+
+        $response->assertOk()
+            ->assertSee('50%')
+            ->assertViewHas('project', fn (Project $project): bool => (int) $project->tasks_count === 4
+                && (int) $project->todo_tasks_count === 1
+                && (int) $project->in_progress_tasks_count === 1
+                && (int) $project->done_tasks_count === 2);
+
+        $response->assertSeeTextInOrder([
+            'Total tasks',
+            '4',
+            'To Do',
+            '1',
+            'In Progress',
+            '1',
+            'Done',
+            '2',
+        ]);
+    }
+
+    public function test_detail_progress_handles_zero_tasks(): void
+    {
+        $owner = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+
+        $response = $this->actingAs($owner)
+            ->get(route('projects.show', $project));
+
+        $response->assertOk()
+            ->assertSee('0%')
+            ->assertViewHas('project', fn (Project $project): bool => (int) $project->tasks_count === 0
+                && (int) $project->todo_tasks_count === 0
+                && (int) $project->in_progress_tasks_count === 0
+                && (int) $project->done_tasks_count === 0);
+    }
+
+    public function test_detail_progress_rounds_partial_completion(): void
+    {
+        $owner = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        Task::factory()->for($project)->done()->count(2)->create();
+        Task::factory()->for($project)->todo()->create();
+
+        $this->actingAs($owner)
+            ->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertSee('67%');
+    }
+
+    public function test_detail_task_counts_and_progress_exclude_soft_deleted_tasks(): void
+    {
+        $owner = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        Task::factory()->for($project)->done()->create();
+        Task::factory()->for($project)->todo()->create();
+        Task::factory()->for($project)->done()->create()->delete();
+
+        $response = $this->actingAs($owner)
+            ->get(route('projects.show', $project));
+
+        $response->assertOk()
+            ->assertSee('50%')
+            ->assertViewHas('project', fn (Project $project): bool => (int) $project->tasks_count === 2
+                && (int) $project->todo_tasks_count === 1
+                && (int) $project->in_progress_tasks_count === 0
+                && (int) $project->done_tasks_count === 1);
+
+        $response->assertSeeTextInOrder([
+            'Total tasks',
+            '2',
+            'To Do',
+            '1',
+            'In Progress',
+            '0',
+            'Done',
+            '1',
+        ]);
+    }
+
+    public function test_detail_renders_no_project_or_membership_management_controls_or_task_list(): void
+    {
+        $owner = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        Task::factory()->for($project)->create([
+            'title' => 'Task That Must Not Be Listed',
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertDontSee('Create project')
+            ->assertDontSee('Edit project')
+            ->assertDontSee('Delete project')
+            ->assertDontSee('Add member')
+            ->assertDontSee('Remove member')
+            ->assertDontSee('Task That Must Not Be Listed');
+    }
+
+    public function test_member_information_is_escaped(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create([
+            'name' => 'Member <Team>',
+            'email' => 'member+team@example.test',
+        ]);
+        $project = Project::factory()->for($owner)->create();
+        $project->members()->attach($member);
+
+        $this->actingAs($owner)
+            ->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertSee('Member &lt;Team&gt;', false)
+            ->assertSee('member+team@example.test');
+    }
+}

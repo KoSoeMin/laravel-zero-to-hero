@@ -94,12 +94,21 @@ class Project extends Model
             )
             ->first();
 
-        $total = (int) ($counts->total_tasks ?? 0);
+        return $this->progressPercentageFromCounts(
+            (int) ($counts->done_tasks ?? 0),
+            (int) ($counts->total_tasks ?? 0),
+        );
+    }
 
-        if ($total === 0) {
+    /**
+     * Calculate the progress percentage from completed and total active task counts.
+     */
+    public function progressPercentageFromCounts(int $doneTasks, int $totalTasks): int
+    {
+        if ($totalTasks === 0) {
             return 0;
         }
 
-        return (int) round(((int) ($counts->done_tasks ?? 0) / $total) * 100);
+        return (int) round(($doneTasks / $totalTasks) * 100);
     }
 }
