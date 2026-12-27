@@ -176,7 +176,7 @@ class ProjectDetailTest extends TestCase
         ]);
     }
 
-    public function test_detail_shows_owner_edit_control_without_delete_membership_or_task_list_controls(): void
+    public function test_detail_shows_owner_edit_and_delete_controls_without_membership_or_task_list_controls(): void
     {
         $owner = User::factory()->student()->create();
         $project = Project::factory()->for($owner)->create();
@@ -189,8 +189,12 @@ class ProjectDetailTest extends TestCase
             ->assertOk()
             ->assertSee('Edit project')
             ->assertSee(route('projects.edit', $project), false)
+            ->assertSee('Delete project')
+            ->assertSee(route('projects.destroy', $project), false)
+            ->assertSee('Delete project permanently')
+            ->assertSee('name="_token"', false)
+            ->assertSee('name="_method" value="DELETE"', false)
             ->assertDontSee('Create project')
-            ->assertDontSee('Delete project')
             ->assertDontSee('Add member')
             ->assertDontSee('Remove member')
             ->assertDontSee('Task That Must Not Be Listed');

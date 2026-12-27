@@ -79,6 +79,19 @@ class ProjectController extends Controller
             ->with('status', 'Project updated successfully.');
     }
 
+    public function destroy(Request $request, Project $project): RedirectResponse
+    {
+        abort_unless($request->user()->can('view', $project), 404);
+
+        Gate::authorize('delete', $project);
+
+        $project->delete();
+
+        return redirect()
+            ->route('projects.index')
+            ->with('status', 'Project deleted successfully.');
+    }
+
     public function show(Request $request, int $project): View
     {
         $project = Project::query()

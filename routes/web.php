@@ -48,6 +48,11 @@ Route::put('/projects/{project}', [ProjectController::class, 'update'])
     ->whereNumber('project')
     ->name('projects.update');
 
+Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('projects.destroy');
+
 Route::get('/projects/{project}', [ProjectController::class, 'show'])
     ->middleware('auth')
     ->whereNumber('project')

@@ -90,5 +90,43 @@
                 </dl>
             </section>
         </div>
+
+        @can('delete', $project)
+            <section class="rounded-lg border border-red-200 bg-white p-6">
+                <h2 class="text-lg font-semibold text-red-800">Danger zone</h2>
+                <p class="mt-1 text-sm text-gray-600">
+                    Deleting a project is permanent and cannot be undone.
+                </p>
+
+                <details class="mt-4 rounded-md border border-red-200">
+                    <summary class="cursor-pointer rounded-md px-4 py-3 text-sm font-medium text-red-800 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                        Delete project
+                    </summary>
+
+                    <div class="border-t border-red-200 p-4">
+                        <p id="delete-project-warning-{{ $project->id }}" class="text-sm text-gray-700">
+                            This permanently deletes the project, all of its tasks including trashed tasks, and all of its project memberships. User accounts and other projects are not affected. This action cannot be undone.
+                        </p>
+
+                        <form
+                            method="POST"
+                            action="{{ route('projects.destroy', $project) }}"
+                            aria-describedby="delete-project-warning-{{ $project->id }}"
+                            class="mt-4"
+                        >
+                            @csrf
+                            @method('DELETE')
+
+                            <button
+                                type="submit"
+                                class="inline-flex items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                            >
+                                Delete project permanently
+                            </button>
+                        </form>
+                    </div>
+                </details>
+            </section>
+        @endcan
     </div>
 @endsection
