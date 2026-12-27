@@ -4,11 +4,19 @@
 
 @section('content')
     <div class="space-y-6">
-        <div>
-            <h1 class="text-3xl font-bold">{{ $title }}</h1>
-            <p class="mt-2 text-gray-600">
-                Projects you own or collaborate on, with current task progress.
-            </p>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold">{{ $title }}</h1>
+                <p class="mt-2 text-gray-600">
+                    Projects you own or collaborate on, with current task progress.
+                </p>
+            </div>
+
+            @can('create', \App\Models\Project::class)
+                <a href="{{ route('projects.create') }}" class="inline-flex shrink-0 items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                    New project
+                </a>
+            @endcan
         </div>
 
         @if ($projects->isEmpty())

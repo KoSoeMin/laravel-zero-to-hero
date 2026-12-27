@@ -30,6 +30,24 @@ Route::get('/projects', [ProjectController::class, 'index'])
     ->middleware('auth')
     ->name('projects.index');
 
+Route::get('/projects/create', [ProjectController::class, 'create'])
+    ->middleware('auth')
+    ->name('projects.create');
+
+Route::post('/projects', [ProjectController::class, 'store'])
+    ->middleware('auth')
+    ->name('projects.store');
+
+Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('projects.edit');
+
+Route::put('/projects/{project}', [ProjectController::class, 'update'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('projects.update');
+
 Route::get('/projects/{project}', [ProjectController::class, 'show'])
     ->middleware('auth')
     ->whereNumber('project')

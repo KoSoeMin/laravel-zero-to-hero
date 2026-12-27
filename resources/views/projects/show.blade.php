@@ -11,14 +11,22 @@
     @endphp
 
     <div class="space-y-6">
-        <div>
-            <a href="{{ route('projects.index') }}" class="text-sm font-medium text-emerald-700 hover:text-emerald-900">
-                &larr; Back to projects
-            </a>
-            <h1 class="mt-3 text-3xl font-bold">{{ $project->name }}</h1>
-            <p class="mt-2 text-gray-600">
-                {{ $project->description ?: 'No description provided.' }}
-            </p>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <a href="{{ route('projects.index') }}" class="text-sm font-medium text-emerald-700 hover:text-emerald-900">
+                    &larr; Back to projects
+                </a>
+                <h1 class="mt-3 text-3xl font-bold">{{ $project->name }}</h1>
+                <p class="mt-2 text-gray-600">
+                    {{ $project->description ?: 'No description provided.' }}
+                </p>
+            </div>
+
+            @can('update', $project)
+                <a href="{{ route('projects.edit', $project) }}" class="inline-flex shrink-0 items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                    Edit project
+                </a>
+            @endcan
         </div>
 
         <div class="grid gap-4 lg:grid-cols-3">

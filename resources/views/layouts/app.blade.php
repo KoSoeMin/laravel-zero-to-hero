@@ -12,6 +12,7 @@
         @include('partials.navbar')
 
         <main class="mx-auto max-w-7xl px-6 py-8">
+            @include('partials.flash')
             @yield('content')
         </main>
 

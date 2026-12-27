@@ -176,7 +176,7 @@ class ProjectDetailTest extends TestCase
         ]);
     }
 
-    public function test_detail_renders_no_project_or_membership_management_controls_or_task_list(): void
+    public function test_detail_shows_owner_edit_control_without_delete_membership_or_task_list_controls(): void
     {
         $owner = User::factory()->student()->create();
         $project = Project::factory()->for($owner)->create();
@@ -187,12 +187,52 @@ class ProjectDetailTest extends TestCase
         $this->actingAs($owner)
             ->get(route('projects.show', $project))
             ->assertOk()
+            ->assertSee('Edit project')
+            ->assertSee(route('projects.edit', $project), false)
             ->assertDontSee('Create project')
-            ->assertDontSee('Edit project')
             ->assertDontSee('Delete project')
             ->assertDontSee('Add member')
             ->assertDontSee('Remove member')
             ->assertDontSee('Task That Must Not Be Listed');
+    }
+
+    public function test_detail_hides_edit_control_from_members(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create([
+            'name' => 'Viewing Member',
+            'email' => 'viewing.member@example.test',
+        ]);
+        $project = Project::factory()->for($owner)->create([
+            'name' => 'Shared Project',
+        ]);
+        $project->members()->attach($member);
+
+        $this->actingAs($member)
+            ->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertSee('Shared Project')
+            ->assertSee('Viewing Member')
+            ->assertSee('viewing.member@example.test')
+            ->assertDontSee('Edit project')
+            ->assertDontSee(route('projects.edit', $project), false)
+            ->assertDontSee('Delete project');
+    }
+
+    public function test_detail_shows_edit_control_to_admin_for_another_owners_project(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $owner = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create([
+            'name' => 'Admin Viewable Project',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('projects.show', $project))
+            ->assertOk()
+            ->assertSee('Admin Viewable Project')
+            ->assertSee('Edit project')
+            ->assertSee(route('projects.edit', $project), false);
     }
 
     public function test_member_information_is_escaped(): void

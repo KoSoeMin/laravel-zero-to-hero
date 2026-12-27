@@ -177,4 +177,16 @@ class ProjectPageAuthorizationTest extends TestCase
         $this->assertSame('/projects', route('projects.index', [], false));
         $this->assertSame('/projects/1', route('projects.show', ['project' => 1], false));
     }
+
+    public function test_stage_two_project_routes_use_expected_names_and_paths(): void
+    {
+        $this->assertTrue(Route::has('projects.create'));
+        $this->assertTrue(Route::has('projects.store'));
+        $this->assertTrue(Route::has('projects.edit'));
+        $this->assertTrue(Route::has('projects.update'));
+        $this->assertSame('/projects/create', route('projects.create', [], false));
+        $this->assertSame('/projects', route('projects.store', [], false));
+        $this->assertSame('/projects/1/edit', route('projects.edit', ['project' => 1], false));
+        $this->assertSame('/projects/1', route('projects.update', ['project' => 1], false));
+    }
 }
