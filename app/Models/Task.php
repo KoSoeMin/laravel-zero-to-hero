@@ -70,6 +70,17 @@ class Task extends Model
     }
 
     /**
+     * Determine whether the task is active and past its due date.
+     */
+    public function isOverdue(): bool
+    {
+        return ! $this->trashed()
+            && $this->status !== TaskStatus::Done
+            && $this->due_date !== null
+            && $this->due_date->lt(today());
+    }
+
+    /**
      * Normalize the task title before saving.
      */
     protected function title(): Attribute
@@ -161,5 +172,17 @@ class Task extends Model
     public function search(Builder $query, string $term): void
     {
         $query->where('title', 'like', "%{$term}%");
+    }
+
+    /**
+     * Limit the query to active tasks that are past their due date.
+     */
+    #[Scope]
+    public function overdue(Builder $query): void
+    {
+        $query->whereNull('deleted_at')
+            ->where('status', '!=', TaskStatus::Done->value)
+            ->whereNotNull('due_date')
+            ->where('due_date', '<', today()->toDateString());
     }
 }

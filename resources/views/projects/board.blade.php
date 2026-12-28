@@ -61,7 +61,7 @@
                                         <div class="flex items-center justify-between gap-2">
                                             <dt class="text-gray-600">Due date</dt>
                                             <dd class="font-medium">
-                                                {{ $task->due_date ? $task->due_date->toDateString() : 'No due date' }}
+                                                <x-task-due-date :task="$task" />
                                             </dd>
                                         </div>
                                         <div class="flex items-center justify-between gap-2">

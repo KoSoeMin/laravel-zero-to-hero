@@ -53,7 +53,7 @@
                                 <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ $task->status->label() }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ $task->priority->label() }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
-                                    {{ $task->due_date ? $task->due_date->toDateString() : 'No due date' }}
+                                    <x-task-due-date :task="$task" />
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
                                     {{ $task->assignee?->name ?? 'Unassigned' }}

@@ -49,7 +49,7 @@
                 <div>
                     <dt class="text-sm text-gray-600">Due date</dt>
                     <dd class="mt-1 font-medium text-gray-900">
-                        {{ $task->due_date ? $task->due_date->toDateString() : 'No due date' }}
+                        <x-task-due-date :task="$task" />
                     </dd>
                 </div>
 
