@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -125,6 +126,37 @@ class Project extends Model
 
             return true;
         });
+    }
+
+    /**
+     * Get the users eligible to be assigned tasks in this project.
+     *
+     * @return Collection<int, User>
+     */
+    public function assignableUsers(): Collection
+    {
+        return User::query()
+            ->where(function (Builder $query): void {
+                $query->whereKey($this->user_id)
+                    ->orWhereHas('memberProjects', function (Builder $query): void {
+                        $query->where('projects.id', $this->getKey());
+                    });
+            })
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Determine whether the user is the project owner or a current project member.
+     */
+    public function isAssignableUser(User $user): bool
+    {
+        if ((int) $user->getKey() === (int) $this->user_id) {
+            return true;
+        }
+
+        return $this->members()->whereKey($user->getKey())->exists();
     }
 
     /**

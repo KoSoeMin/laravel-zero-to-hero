@@ -176,7 +176,7 @@ class ProjectDetailTest extends TestCase
         ]);
     }
 
-    public function test_detail_shows_owner_edit_delete_and_add_member_controls_without_removal_or_task_list_controls(): void
+    public function test_detail_shows_owner_controls_and_task_links_without_an_inline_task_list(): void
     {
         $owner = User::factory()->student()->create();
         $project = Project::factory()->for($owner)->create();
@@ -187,6 +187,10 @@ class ProjectDetailTest extends TestCase
         $this->actingAs($owner)
             ->get(route('projects.show', $project))
             ->assertOk()
+            ->assertSee('Tasks')
+            ->assertSee(route('tasks.index', $project), false)
+            ->assertSee('New task')
+            ->assertSee(route('tasks.create', $project), false)
             ->assertSee('Edit project')
             ->assertSee(route('projects.edit', $project), false)
             ->assertSee('Delete project')
@@ -201,7 +205,7 @@ class ProjectDetailTest extends TestCase
             ->assertDontSee('Task That Must Not Be Listed');
     }
 
-    public function test_detail_hides_edit_control_from_members(): void
+    public function test_detail_hides_edit_and_task_creation_controls_from_members(): void
     {
         $owner = User::factory()->student()->create();
         $member = User::factory()->student()->create([
@@ -219,6 +223,10 @@ class ProjectDetailTest extends TestCase
             ->assertSee('Shared Project')
             ->assertSee('Viewing Member')
             ->assertSee('viewing.member@example.test')
+            ->assertSee('Tasks')
+            ->assertSee(route('tasks.index', $project), false)
+            ->assertDontSee('New task')
+            ->assertDontSee(route('tasks.create', $project), false)
             ->assertDontSee('Edit project')
             ->assertDontSee(route('projects.edit', $project), false)
             ->assertDontSee('Delete project')
@@ -226,7 +234,7 @@ class ProjectDetailTest extends TestCase
             ->assertDontSee(route('projects.members.store', $project), false);
     }
 
-    public function test_detail_shows_edit_control_to_admin_for_another_owners_project(): void
+    public function test_detail_shows_edit_and_task_creation_controls_to_admin_for_another_owners_project(): void
     {
         $admin = User::factory()->admin()->create();
         $owner = User::factory()->student()->create();
@@ -238,6 +246,10 @@ class ProjectDetailTest extends TestCase
             ->get(route('projects.show', $project))
             ->assertOk()
             ->assertSee('Admin Viewable Project')
+            ->assertSee('Tasks')
+            ->assertSee(route('tasks.index', $project), false)
+            ->assertSee('New task')
+            ->assertSee(route('tasks.create', $project), false)
             ->assertSee('Edit project')
             ->assertSee(route('projects.edit', $project), false)
             ->assertSee('Add member')

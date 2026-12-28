@@ -22,11 +22,23 @@
                 </p>
             </div>
 
-            @can('update', $project)
-                <a href="{{ route('projects.edit', $project) }}" class="inline-flex shrink-0 items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                    Edit project
+            <div class="flex shrink-0 flex-wrap items-center gap-3">
+                <a href="{{ route('tasks.index', $project) }}" class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    Tasks
                 </a>
-            @endcan
+
+                @can('create', [\App\Models\Task::class, $project])
+                    <a href="{{ route('tasks.create', $project) }}" class="inline-flex items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+                        New task
+                    </a>
+                @endcan
+
+                @can('update', $project)
+                    <a href="{{ route('projects.edit', $project) }}" class="inline-flex shrink-0 items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                        Edit project
+                    </a>
+                @endcan
+            </div>
         </div>
 
         <div class="grid gap-4 lg:grid-cols-3">

@@ -217,7 +217,7 @@ class ProjectDeletionTest extends TestCase
             ->assertOk()
             ->assertDontSee('Danger zone')
             ->assertDontSee('Delete project')
-            ->assertDontSee(route('projects.destroy', $project), false);
+            ->assertDontSee('action="'.route('projects.destroy', $project).'"', false);
     }
 
     public function test_deletion_form_uses_post_method_spoofing_for_delete(): void

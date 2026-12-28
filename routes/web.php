@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -64,6 +65,49 @@ Route::delete('/projects/{project}/members/{user}', [ProjectMemberController::cl
     ->whereNumber('project')
     ->whereNumber('user')
     ->name('projects.members.destroy');
+
+Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('tasks.index');
+
+Route::get('/projects/{project}/tasks/create', [TaskController::class, 'create'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('tasks.create');
+
+Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('tasks.store');
+
+Route::get('/projects/{project}/tasks/{task}', [TaskController::class, 'show'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->whereNumber('task')
+    ->scopeBindings()
+    ->name('tasks.show');
+
+Route::get('/projects/{project}/tasks/{task}/edit', [TaskController::class, 'edit'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->whereNumber('task')
+    ->scopeBindings()
+    ->name('tasks.edit');
+
+Route::put('/projects/{project}/tasks/{task}', [TaskController::class, 'update'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->whereNumber('task')
+    ->scopeBindings()
+    ->name('tasks.update');
+
+Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'destroy'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->whereNumber('task')
+    ->scopeBindings()
+    ->name('tasks.destroy');
 
 Route::get('/projects/{project}', [ProjectController::class, 'show'])
     ->middleware('auth')
