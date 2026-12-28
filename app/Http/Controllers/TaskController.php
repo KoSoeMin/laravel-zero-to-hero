@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TaskPriority;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Project;
@@ -9,6 +10,7 @@ use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TaskController extends Controller
@@ -19,8 +21,31 @@ class TaskController extends Controller
 
         Gate::authorize('viewAny', [Task::class, $project]);
 
-        $tasks = $project->tasks()
-            ->with('assignee:id,name')
+        $validated = $request->validate([
+            'sort' => ['nullable', 'string', Rule::in(['priority', 'due_date'])],
+        ]);
+
+        $sort = $validated['sort'] ?? null;
+
+        $tasksQuery = $project->tasks()
+            ->with('assignee:id,name');
+
+        if ($sort === 'priority') {
+            $tasksQuery->orderByRaw(
+                'CASE priority WHEN ? THEN 1 WHEN ? THEN 2 WHEN ? THEN 3 ELSE 4 END',
+                [
+                    TaskPriority::High->value,
+                    TaskPriority::Medium->value,
+                    TaskPriority::Low->value,
+                ],
+            );
+        } elseif ($sort === 'due_date') {
+            $tasksQuery
+                ->orderByRaw('CASE WHEN due_date IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('due_date');
+        }
+
+        $tasks = $tasksQuery
             ->latest('id')
             ->paginate(10)
             ->withQueryString();
@@ -29,6 +54,7 @@ class TaskController extends Controller
             'title' => 'Tasks',
             'project' => $project,
             'tasks' => $tasks,
+            'sort' => $sort,
         ]);
     }
 

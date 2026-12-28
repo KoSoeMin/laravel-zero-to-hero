@@ -22,6 +22,48 @@
             @endcan
         </div>
 
+        @if ($errors->any())
+            <div role="alert" class="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                <p class="font-semibold">Please fix the following errors:</p>
+                <ul class="mt-2 list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @php
+            $sortValue = $sort ?? '';
+            $sortValue = is_string($sortValue) ? $sortValue : '';
+            $sortOptions = [
+                '' => 'Newest first',
+                'priority' => 'Priority (High to Low)',
+                'due_date' => 'Due date (soonest first)',
+            ];
+
+            if (! array_key_exists($sortValue, $sortOptions)) {
+                $sortValue = '';
+            }
+        @endphp
+
+        <form method="GET" action="{{ route('tasks.index', $project) }}" class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:flex-row sm:items-end">
+            <div class="w-full sm:w-64">
+                <label for="sort" class="block text-sm font-medium text-gray-700">Sort tasks</label>
+                <select
+                    id="sort"
+                    name="sort"
+                    class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+                    @foreach ($sortOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($sortValue === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <x-button type="submit">Sort</x-button>
+        </form>
+
         @if ($tasks->isEmpty())
             <section class="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center">
                 <h2 class="text-lg font-semibold">No tasks yet</h2>
