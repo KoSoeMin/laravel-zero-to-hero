@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\BoardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskStatusController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -66,6 +68,11 @@ Route::delete('/projects/{project}/members/{user}', [ProjectMemberController::cl
     ->whereNumber('user')
     ->name('projects.members.destroy');
 
+Route::get('/projects/{project}/board', [BoardController::class, 'show'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->name('projects.board');
+
 Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])
     ->middleware('auth')
     ->whereNumber('project')
@@ -108,6 +115,13 @@ Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'destr
     ->whereNumber('task')
     ->scopeBindings()
     ->name('tasks.destroy');
+
+Route::patch('/projects/{project}/tasks/{task}/status', [TaskStatusController::class, 'update'])
+    ->middleware('auth')
+    ->whereNumber('project')
+    ->whereNumber('task')
+    ->scopeBindings()
+    ->name('tasks.status.update');
 
 Route::get('/projects/{project}', [ProjectController::class, 'show'])
     ->middleware('auth')
