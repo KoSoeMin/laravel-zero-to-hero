@@ -185,4 +185,22 @@ class Task extends Model
             ->whereNotNull('due_date')
             ->where('due_date', '<', today()->toDateString());
     }
+
+    /**
+     * Limit the query to tasks due today.
+     */
+    #[Scope]
+    public function dueToday(Builder $query): void
+    {
+        $query->where('due_date', today()->toDateString());
+    }
+
+    /**
+     * Limit the query to tasks without a due date.
+     */
+    #[Scope]
+    public function noDueDate(Builder $query): void
+    {
+        $query->whereNull('due_date');
+    }
 }

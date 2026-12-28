@@ -24,16 +24,26 @@ class TaskController extends Controller
         $validated = $request->validate([
             'sort' => ['nullable', 'string', Rule::in(['priority', 'due_date'])],
             'priority' => ['nullable', Rule::enum(TaskPriority::class)],
+            'due_date' => ['nullable', 'string', Rule::in(['overdue', 'today', 'none'])],
         ]);
 
         $sort = $validated['sort'] ?? null;
         $priority = $validated['priority'] ?? null;
+        $dueDate = $validated['due_date'] ?? null;
 
         $tasksQuery = $project->tasks()
             ->with('assignee:id,name');
 
         if ($priority !== null) {
             $tasksQuery->where('priority', $priority);
+        }
+
+        if ($dueDate === 'overdue') {
+            $tasksQuery->overdue();
+        } elseif ($dueDate === 'today') {
+            $tasksQuery->dueToday();
+        } elseif ($dueDate === 'none') {
+            $tasksQuery->noDueDate();
         }
 
         if ($sort === 'priority') {
@@ -62,6 +72,7 @@ class TaskController extends Controller
             'tasks' => $tasks,
             'sort' => $sort,
             'priority' => $priority,
+            'due_date' => $dueDate,
         ]);
     }
 

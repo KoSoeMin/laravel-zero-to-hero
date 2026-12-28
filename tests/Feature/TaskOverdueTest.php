@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -171,7 +173,13 @@ class TaskOverdueTest extends TestCase
             ->assertSee('No due date')
             ->assertSeeText('Overdue');
 
-        $this->assertSame(1, substr_count($response->getContent(), 'Overdue'));
+        $taskRows = $this->taskRows($response->getContent());
+
+        $this->assertCount(4, $taskRows);
+        $this->assertStringContainsString('Overdue', $taskRows['Past Essay']);
+        $this->assertStringNotContainsString('Overdue', $taskRows['Today Essay']);
+        $this->assertStringNotContainsString('Overdue', $taskRows['No Date Essay']);
+        $this->assertStringNotContainsString('Overdue', $taskRows['Finished Essay']);
     }
 
     public function test_board_shows_overdue_indicator_only_for_active_overdue_tasks(): void
@@ -251,5 +259,31 @@ class TaskOverdueTest extends TestCase
             ->assertOk()
             ->assertSee('Future Detail Task')
             ->assertDontSeeText('Overdue');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function taskRows(string $html): array
+    {
+        $document = new DOMDocument;
+        $previousUseErrors = libxml_use_internal_errors(true);
+
+        try {
+            $document->loadHTML($html);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousUseErrors);
+        }
+
+        $xpath = new DOMXPath($document);
+        $rows = [];
+
+        foreach ($xpath->query('//table/tbody/tr') as $row) {
+            $title = trim($xpath->evaluate('string(td[1])', $row));
+            $rows[$title] = trim($xpath->evaluate('string(.)', $row));
+        }
+
+        return $rows;
     }
 }

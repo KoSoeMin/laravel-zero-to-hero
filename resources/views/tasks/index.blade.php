@@ -57,9 +57,35 @@
             if (! array_key_exists($priorityValue, $priorityOptions)) {
                 $priorityValue = '';
             }
+
+            $dueDateValue = $due_date ?? '';
+            $dueDateValue = is_string($dueDateValue) ? $dueDateValue : '';
+            $dueDateOptions = [
+                '' => 'All due dates',
+                'overdue' => 'Overdue',
+                'today' => 'Due Today',
+                'none' => 'No Due Date',
+            ];
+
+            if (! array_key_exists($dueDateValue, $dueDateOptions)) {
+                $dueDateValue = '';
+            }
         @endphp
 
         <form method="GET" action="{{ route('tasks.index', $project) }}" class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:flex-row sm:items-end">
+            <div class="w-full sm:w-64">
+                <label for="due_date" class="block text-sm font-medium text-gray-700">Due date</label>
+                <select
+                    id="due_date"
+                    name="due_date"
+                    class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                >
+                    @foreach ($dueDateOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($dueDateValue === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <div class="w-full sm:w-64">
                 <label for="priority" class="block text-sm font-medium text-gray-700">Priority</label>
                 <select
@@ -91,10 +117,10 @@
 
         @if ($tasks->isEmpty())
             <section class="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center">
-                @if ($priorityValue !== '')
+                @if ($priorityValue !== '' || $dueDateValue !== '')
                     <h2 class="text-lg font-semibold">No tasks match this filter</h2>
                     <p class="mt-2 text-sm text-gray-600">
-                        Try a different priority or select All priorities.
+                        Try changing or clearing the filters.
                     </p>
                 @else
                     <h2 class="text-lg font-semibold">No tasks yet</h2>
