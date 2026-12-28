@@ -67,7 +67,7 @@ class BoardAuthorizationTest extends TestCase
         ]);
     }
 
-    public function test_member_can_view_board_but_is_forbidden_from_updating_task_status(): void
+    public function test_member_cannot_update_status_for_an_unassigned_task_and_does_not_see_controls(): void
     {
         $owner = User::factory()->student()->create();
         $member = User::factory()->student()->create();
@@ -103,6 +103,52 @@ class BoardAuthorizationTest extends TestCase
 
         $this->assertDatabaseHas('tasks', [
             'id' => $task->id,
+            'status' => 'todo',
+        ]);
+    }
+
+    public function test_member_sees_status_controls_and_can_update_only_their_assigned_task(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create([
+            'name' => 'Shared Project',
+        ]);
+        $project->members()->attach($member);
+        $assignedTask = Task::factory()->for($project)->assignedTo($member)->create([
+            'title' => 'Assigned Task',
+            'status' => 'todo',
+        ]);
+        $otherTask = Task::factory()->for($project)->assignedTo($owner)->create([
+            'title' => 'Owner Task',
+            'status' => 'todo',
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('projects.board', $project))
+            ->assertOk()
+            ->assertSee(route('tasks.status.update', [$project, $assignedTask]), false)
+            ->assertDontSee(route('tasks.status.update', [$project, $otherTask]), false);
+
+        $this->actingAs($member)
+            ->patch(route('tasks.status.update', [$project, $assignedTask]), [
+                'status' => 'in_progress',
+            ])
+            ->assertRedirect(route('projects.board', $project))
+            ->assertSessionHas('status', 'Task status updated successfully.');
+
+        $this->actingAs($member)
+            ->patch(route('tasks.status.update', [$project, $otherTask]), [
+                'status' => 'done',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $assignedTask->id,
+            'status' => 'in_progress',
+        ]);
+        $this->assertDatabaseHas('tasks', [
+            'id' => $otherTask->id,
             'status' => 'todo',
         ]);
     }

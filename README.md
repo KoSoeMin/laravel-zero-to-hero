@@ -4,42 +4,37 @@ A Laravel web application for planning, organizing, and tracking academic work. 
 
 ## Current Implementation Status
 
-This repository is currently at **Phase 1: application shell**. The Laravel foundation, initial product shell, and Eloquent domain foundation are in place.
-
-The following product features are **not implemented yet**:
-
-- Authentication and account management
-- Project and task CRUD through the web interface
-- Kanban board
-- Task assignment, priority, and deadline workflows
-- Dashboard analytics
-- Roles and policy enforcement
-- REST API, Sanctum, and React client
-
-The existing project/task models, migrations, and model-layer tests are a foundation for upcoming phases. They are not exposed as working product features yet.
-
-## Current Features
-
-- Welcome page at `/`
-- Product shell routes:
-  - `/dashboard` — dashboard placeholder
-  - `/projects` — projects placeholder
-- Shared Blade layout, navigation, footer, and reusable button component
-- Initial Eloquent models and migrations for users, projects, project memberships, and tasks
-- Model and query test suite covering the existing Eloquent foundation
-
-## Planned Features
+The web application through Stage 12 is implemented. The following product features are available:
 
 - User registration, login, and logout
-- Project CRUD with ownership and membership rules
+- Project CRUD with ownership, membership, and deletion safeguards
 - Task CRUD with status, priority, due date, assignee, and creator
 - Kanban board grouped by task status
+- Task status updates for task assignees and project owners/admins
 - Task assignment to eligible project members
 - Overdue indicators, filtering, and sorting
 - Dashboard summaries and project progress
 - Role-based authorization with policies and gates
-- Automated feature tests for the complete web workflow
-- Optional post-MVP REST API with Sanctum and a React client
+- Admin user management with role changes and administrator safeguards
+- Automated feature tests for the web workflow
+
+The following features are **not implemented yet**:
+
+- REST API, Sanctum, and React client
+
+## Current Features
+
+- Welcome page at `/`
+- Shared Blade layout, navigation, footer, and reusable UI components
+- Authentication pages and session-based login/logout
+- `/dashboard` — dashboard summaries and assigned task view
+- `/projects` — owned and shared projects with progress
+- Project detail, create, edit, delete, and member management pages
+- Task list, detail, create, edit, delete, status filter, priority filter, and sorting
+- `/projects/{project}/board` — Kanban board with status update controls
+- `/admin/users` — admin-only paginated user list and role management
+- Eloquent models and migrations for users, projects, project memberships, and tasks
+- Feature and model test suite covering the implemented web workflow
 
 ## Technology Stack
 
@@ -62,32 +57,33 @@ The application follows Laravel's MVC conventions:
 - **Migrations** — `database/migrations`
 - **Tests** — `tests`
 
-Planned additions follow the same structure:
+Key supporting layers follow the same structure:
 
-- Form Requests for validation
-- Policies/Gates for authorization
+- Form Requests for validation (`app/Http/Requests`)
+- Policies for authorization (`app/Policies`)
 - Blade partials and components for shared UI
+- Admin middleware for admin-only routes (`app/Http/Middleware`)
 - Eloquent API Resources if the optional API phase is implemented
 
-## Planned Role and Authorization Model
+## Role and Authorization Model
 
-- **System Admin** — global oversight of projects and tasks; stored on `users.role`
-- **Project Owner** — the user referenced by `projects.user_id`; full project control
-- **Project Member** — collaborator stored in `project_user`; can view projects and update assigned task progress
+| Role | Permissions |
+| --- | --- |
+| **System Admin** | Global oversight of projects and tasks; can manage any project and its members, update any task status, and access `/admin/users` to promote Students to Admin or demote Admins to Student. Admins cannot demote their own account, and at least one Admin must remain. |
+| **Project Owner** | The user referenced by `projects.user_id`; full control of the owned project and its tasks, including task details, assignment, status, deletion, and project membership management. |
+| **Project Member** | A collaborator stored in `project_user`; can view the project and its tasks and update the status only of tasks assigned to themselves. Members cannot edit task details, priority, due date, or assignee, and cannot create or delete tasks. Removing a member revokes access immediately and unassigns their tasks in that project. |
 
-Authorization is planned to be enforced through policies and gates on every project and task action, not through hidden UI controls.
+Authorization is enforced through policies and gates (`ProjectPolicy`, `TaskPolicy`, and `UserPolicy`) on every project, task, and user-management action, not through hidden UI controls. Admin routes are additionally protected by the `auth` and `admin` middleware, and all web state-changing routes keep CSRF protection enabled.
 
 ## Database Overview
 
 Current migrations provide:
 
-- `users`
+- `users` with a role column
 - `projects`
 - `project_user`
-- `tasks`
-- Laravel cache, jobs, sessions, and password reset tables
-
-Planned schema work includes task priority, due date, assignee, creator, user role, and supporting indexes. Project lifecycle and deletion rules are defined in the project roadmap.
+- `tasks` with status, priority, due date, assignee, creator, and soft deletion
+- Supporting task indexes, plus Laravel cache, jobs, sessions, and password reset tables
 
 ## Requirements
 
@@ -131,7 +127,7 @@ Planned schema work includes task priority, due date, assignee, creator, user ro
    php artisan migrate
    ```
 
-   The current `DatabaseSeeder` creates a placeholder test user and is optional:
+   The current `DatabaseSeeder` creates a Student account for `test@example.com` and an Admin account for `admin@example.com`. It is optional:
 
    ```bash
    php artisan db:seed
@@ -216,8 +212,8 @@ tests/
 - Passwords are hashed using Laravel's hashing facilities.
 - Web state-changing forms use CSRF protection.
 - Mass assignment is restricted on models.
-- Authorization will be enforced with policies and gates on every project and task action.
-- Authentication rate limiting and secure session configuration will be added with the auth phase.
+- Authorization is enforced with policies and gates on every project, task, and user-management action.
+- Login attempts are rate limited, and session cookies use Laravel's `http_only` and `same_site` defaults; set `SESSION_SECURE_COOKIE=true` in production.
 - Secrets belong in `.env` or the deployment platform's secret store and must never be committed.
 - Production deployments must disable debug mode, use HTTPS, configure secure cookies, and run built frontend assets.
 

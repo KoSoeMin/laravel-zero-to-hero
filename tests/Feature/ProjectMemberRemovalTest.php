@@ -376,6 +376,56 @@ class ProjectMemberRemovalTest extends TestCase
             ->assertDontSee(route('projects.members.destroy', [$project, $owner]), false);
     }
 
+    public function test_removing_a_member_invalidates_loaded_members_and_revokes_status_permission(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        $project->members()->attach($member);
+        $task = Task::factory()->for($project)->assignedTo($member)->create([
+            'status' => 'todo',
+        ]);
+
+        $loadedProject = Project::query()->with('members')->findOrFail($project->id);
+
+        $this->assertTrue($loadedProject->isAssignableUser($member));
+        $this->assertTrue($member->can('updateStatus', $task));
+
+        $this->assertTrue($loadedProject->removeMember($member));
+
+        $this->assertFalse($loadedProject->relationLoaded('members'));
+        $this->assertFalse($loadedProject->isAssignableUser($member));
+        $this->assertNull($task->fresh()->assignee_id);
+        $this->assertFalse($member->can('updateStatus', $task->fresh()));
+    }
+
+    public function test_removed_member_receives_not_found_when_updating_task_status(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        $project->members()->attach($member);
+        $task = Task::factory()->for($project)->assignedTo($member)->create([
+            'status' => 'todo',
+        ]);
+
+        $this->actingAs($owner)
+            ->delete(route('projects.members.destroy', [$project, $member]))
+            ->assertRedirect(route('projects.show', $project));
+
+        $this->actingAs($member)
+            ->patch(route('tasks.status.update', [$project, $task]), [
+                'status' => 'done',
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'status' => 'todo',
+            'assignee_id' => null,
+        ]);
+    }
+
     public function test_removal_form_uses_post_method_spoofing_for_delete(): void
     {
         $owner = User::factory()->student()->create();

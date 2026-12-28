@@ -41,6 +41,22 @@ class TaskPolicy
     }
 
     /**
+     * Determine whether the user can update the status of the task.
+     */
+    public function updateStatus(User $user, Task $task): bool
+    {
+        if ($user->can('update', $task)) {
+            return true;
+        }
+
+        if ((int) $task->assignee_id !== (int) $user->getKey()) {
+            return false;
+        }
+
+        return $task->project->isAssignableUser($user);
+    }
+
+    /**
      * Determine whether the user can delete the task.
      */
     public function delete(User $user, Task $task): bool

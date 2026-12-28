@@ -75,6 +75,28 @@ class TaskAssignmentTest extends TestCase
         $this->assertFalse($project->isAssignableUser($member));
     }
 
+    public function test_is_assignable_user_uses_loaded_members_and_add_member_clears_stale_relation(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create();
+        $outsider = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        $project->members()->attach($member);
+
+        $loadedProject = Project::query()->with('members')->findOrFail($project->id);
+
+        $this->assertTrue($loadedProject->relationLoaded('members'));
+        $this->assertTrue($loadedProject->isAssignableUser($member));
+        $this->assertFalse($loadedProject->isAssignableUser($outsider));
+
+        $this->assertTrue($loadedProject->addMember($outsider));
+        $this->assertFalse($loadedProject->relationLoaded('members'));
+        $this->assertTrue($loadedProject->isAssignableUser($outsider));
+
+        $this->assertFalse($loadedProject->addMember($outsider));
+        $this->assertFalse($loadedProject->relationLoaded('members'));
+    }
+
     public function test_create_form_lists_only_eligible_assignees(): void
     {
         $owner = User::factory()->student()->create([

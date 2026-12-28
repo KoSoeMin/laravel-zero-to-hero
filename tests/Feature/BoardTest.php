@@ -145,6 +145,37 @@ class BoardTest extends TestCase
         $this->assertSame(count($firstQueryLog), count($secondQueryLog));
     }
 
+    public function test_board_query_count_is_constant_for_member_with_assigned_tasks(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create([
+            'name' => 'Member Query Count Board',
+        ]);
+        $project->members()->attach($member);
+        Task::factory()->for($project)->todo()->assignedTo($member)->create();
+
+        $this->actingAs($member);
+
+        [$firstResponse, $firstQueryLog] = $this->captureQueries(
+            fn () => $this->get(route('projects.board', $project))
+        );
+        $firstResponse->assertOk()
+            ->assertSee('Member Query Count Board')
+            ->assertSee('Update status');
+
+        Task::factory()->for($project)->count(6)->todo()->assignedTo($member)->create();
+
+        [$secondResponse, $secondQueryLog] = $this->captureQueries(
+            fn () => $this->get(route('projects.board', $project))
+        );
+        $secondResponse->assertOk()
+            ->assertSee('Member Query Count Board')
+            ->assertSee('Update status');
+
+        $this->assertSame(count($firstQueryLog), count($secondQueryLog));
+    }
+
     private function captureQueries(callable $query): array
     {
         $connection = DB::connection();

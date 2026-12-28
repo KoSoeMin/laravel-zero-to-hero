@@ -29,6 +29,7 @@ class TaskPolicyTest extends TestCase
         $this->assertTrue($owner->can('create', [Task::class, $project]));
         $this->assertTrue($owner->can('view', $task));
         $this->assertTrue($owner->can('update', $task));
+        $this->assertTrue($owner->can('updateStatus', $task));
         $this->assertTrue($owner->can('delete', $task));
     }
 
@@ -43,7 +44,36 @@ class TaskPolicyTest extends TestCase
         $this->assertTrue($member->can('view', $task));
         $this->assertFalse($member->can('create', [Task::class, $project]));
         $this->assertFalse($member->can('update', $task));
+        $this->assertFalse($member->can('updateStatus', $task));
         $this->assertFalse($member->can('delete', $task));
+    }
+
+    public function test_member_can_update_status_only_for_tasks_assigned_to_them(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create();
+        $otherMember = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->hasAttached([$member, $otherMember], [], 'members')->create();
+        $assignedTask = Task::factory()->for($project)->assignedTo($member)->create();
+        $unassignedTask = Task::factory()->for($project)->create();
+        $otherAssignedTask = Task::factory()->for($project)->assignedTo($otherMember)->create();
+
+        $this->assertTrue($member->can('updateStatus', $assignedTask));
+        $this->assertFalse($member->can('updateStatus', $unassignedTask));
+        $this->assertFalse($member->can('updateStatus', $otherAssignedTask));
+        $this->assertFalse($member->can('update', $assignedTask));
+        $this->assertFalse($member->can('delete', $assignedTask));
+    }
+
+    public function test_non_member_cannot_update_status_even_when_assigned_to_the_task(): void
+    {
+        $owner = User::factory()->student()->create();
+        $outsider = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        $task = Task::factory()->for($project)->assignedTo($outsider)->create();
+
+        $this->assertFalse($outsider->can('updateStatus', $task));
+        $this->assertFalse($outsider->can('update', $task));
     }
 
     public function test_admin_can_manage_tasks_in_another_owners_project(): void
@@ -57,6 +87,7 @@ class TaskPolicyTest extends TestCase
         $this->assertTrue($admin->can('create', [Task::class, $project]));
         $this->assertTrue($admin->can('view', $task));
         $this->assertTrue($admin->can('update', $task));
+        $this->assertTrue($admin->can('updateStatus', $task));
         $this->assertTrue($admin->can('delete', $task));
     }
 
@@ -71,6 +102,7 @@ class TaskPolicyTest extends TestCase
         $this->assertFalse($unrelatedStudent->can('create', [Task::class, $project]));
         $this->assertFalse($unrelatedStudent->can('view', $task));
         $this->assertFalse($unrelatedStudent->can('update', $task));
+        $this->assertFalse($unrelatedStudent->can('updateStatus', $task));
         $this->assertFalse($unrelatedStudent->can('delete', $task));
     }
 }

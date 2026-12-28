@@ -80,9 +80,12 @@ class Project extends Model
     {
         try {
             $this->members()->attach($user);
+            $this->unsetRelation('members');
 
             return true;
         } catch (UniqueConstraintViolationException) {
+            $this->unsetRelation('members');
+
             return false;
         }
     }
@@ -94,7 +97,7 @@ class Project extends Model
      */
     public function removeMember(User $member): bool
     {
-        return DB::transaction(function () use ($member): bool {
+        $removed = DB::transaction(function () use ($member): bool {
             $project = static::query()
                 ->whereKey($this->getKey())
                 ->lockForUpdate()
@@ -126,6 +129,12 @@ class Project extends Model
 
             return true;
         });
+
+        if ($removed) {
+            $this->unsetRelation('members');
+        }
+
+        return $removed;
     }
 
     /**
@@ -154,6 +163,12 @@ class Project extends Model
     {
         if ((int) $user->getKey() === (int) $this->user_id) {
             return true;
+        }
+
+        if ($this->relationLoaded('members')) {
+            return $this->members->contains(
+                fn (User $member): bool => (int) $member->getKey() === (int) $user->getKey(),
+            );
         }
 
         return $this->members()->whereKey($user->getKey())->exists();

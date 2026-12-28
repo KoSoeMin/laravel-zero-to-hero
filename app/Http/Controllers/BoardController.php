@@ -20,6 +20,8 @@ class BoardController extends Controller
 
         Gate::authorize('viewAny', [Task::class, $project]);
 
+        $project->load('members:id');
+
         $tasks = $project->tasks()
             ->with('assignee:id,name')
             ->orderBy('id')

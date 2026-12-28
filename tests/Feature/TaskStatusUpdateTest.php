@@ -65,6 +65,72 @@ class TaskStatusUpdateTest extends TestCase
         ]);
     }
 
+    public function test_assigned_member_can_update_status_and_only_status_changes(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create();
+        $otherUser = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        $project->members()->attach($member);
+        $task = Task::factory()->for($project)->assignedTo($member)->create([
+            'creator_id' => $owner->id,
+            'title' => 'Original Task',
+            'description' => 'Original description',
+            'status' => 'todo',
+            'priority' => 'medium',
+            'due_date' => '2026-06-15',
+        ]);
+
+        $this->actingAs($member)
+            ->patch(route('tasks.status.update', [$project, $task]), [
+                'status' => 'done',
+                'title' => 'Changed Title',
+                'description' => 'Changed description',
+                'priority' => 'high',
+                'due_date' => '2030-01-01',
+                'assignee_id' => $otherUser->id,
+            ])
+            ->assertRedirect(route('projects.board', $project))
+            ->assertSessionHas('status', 'Task status updated successfully.');
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'creator_id' => $owner->id,
+            'assignee_id' => $member->id,
+            'title' => 'Original Task',
+            'description' => 'Original description',
+            'status' => 'done',
+            'priority' => 'medium',
+            'due_date' => '2026-06-15',
+        ]);
+    }
+
+    public function test_assigned_member_status_update_is_validated(): void
+    {
+        $owner = User::factory()->student()->create();
+        $member = User::factory()->student()->create();
+        $project = Project::factory()->for($owner)->create();
+        $project->members()->attach($member);
+        $task = Task::factory()->for($project)->assignedTo($member)->create([
+            'status' => 'todo',
+        ]);
+
+        $this->actingAs($member)
+            ->from(route('projects.board', $project))
+            ->patch(route('tasks.status.update', [$project, $task]), [
+                'status' => 'archived',
+            ])
+            ->assertRedirect(route('projects.board', $project))
+            ->assertSessionHasErrors([
+                'status' => 'The selected status is invalid.',
+            ]);
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'status' => 'todo',
+        ]);
+    }
+
     public function test_status_update_changes_only_status_and_ignores_extra_submitted_fields(): void
     {
         $owner = User::factory()->student()->create();

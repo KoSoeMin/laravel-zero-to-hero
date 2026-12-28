@@ -31,5 +31,9 @@
     <div class="mx-auto flex max-w-7xl gap-6 px-6 py-3 text-sm font-medium">
         <a href="{{ route('dashboard') }}" class="text-gray-700 hover:text-gray-900">Dashboard</a>
         <a href="{{ route('projects.index') }}" class="text-gray-700 hover:text-gray-900">Projects</a>
+
+        @can('viewAny', \App\Models\User::class)
+            <a href="{{ route('admin.users.index') }}" class="text-gray-700 hover:text-gray-900">Users</a>
+        @endcan
     </div>
 </nav>

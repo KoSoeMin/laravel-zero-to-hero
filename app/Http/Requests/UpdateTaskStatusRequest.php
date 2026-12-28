@@ -23,7 +23,7 @@ class UpdateTaskStatusRequest extends FormRequest
         abort_unless($project instanceof Project && $user !== null && $user->can('view', $project), 404);
         abort_unless($task instanceof Task && (int) $task->project_id === (int) $project->getKey(), 404);
 
-        return $user->can('update', $task);
+        return $user->can('updateStatus', $task);
     }
 
     /**

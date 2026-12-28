@@ -70,7 +70,7 @@
                                         </div>
                                     </dl>
 
-                                    @can('update', $task)
+                                    @can('updateStatus', $task)
                                         <form
                                             method="POST"
                                             action="{{ route('tasks.status.update', [$project, $task]) }}"
