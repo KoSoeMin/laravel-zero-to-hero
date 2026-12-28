@@ -187,6 +187,23 @@ class Task extends Model
     }
 
     /**
+     * Limit the query to active non-done tasks due from today through seven days ahead.
+     */
+    #[Scope]
+    public function dueSoon(Builder $query): void
+    {
+        $today = today();
+
+        $query->whereNull('deleted_at')
+            ->where('status', '!=', TaskStatus::Done->value)
+            ->whereNotNull('due_date')
+            ->whereBetween('due_date', [
+                $today->toDateString(),
+                $today->copy()->addDays(7)->toDateString(),
+            ]);
+    }
+
+    /**
      * Limit the query to tasks due today.
      */
     #[Scope]
