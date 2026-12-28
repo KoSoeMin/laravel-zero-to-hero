@@ -23,12 +23,18 @@ class TaskController extends Controller
 
         $validated = $request->validate([
             'sort' => ['nullable', 'string', Rule::in(['priority', 'due_date'])],
+            'priority' => ['nullable', Rule::enum(TaskPriority::class)],
         ]);
 
         $sort = $validated['sort'] ?? null;
+        $priority = $validated['priority'] ?? null;
 
         $tasksQuery = $project->tasks()
             ->with('assignee:id,name');
+
+        if ($priority !== null) {
+            $tasksQuery->where('priority', $priority);
+        }
 
         if ($sort === 'priority') {
             $tasksQuery->orderByRaw(
@@ -55,6 +61,7 @@ class TaskController extends Controller
             'project' => $project,
             'tasks' => $tasks,
             'sort' => $sort,
+            'priority' => $priority,
         ]);
     }
 
