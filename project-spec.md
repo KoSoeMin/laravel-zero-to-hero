@@ -31,7 +31,7 @@ Key user needs: a clear view of what is due, who owns each task, and how much wo
 
 ## 3. Technology Stack
 
-- **Language:** PHP 8.3+
+- **Language:** PHP 8.4.1+
 - **Framework:** Laravel 13
 - **Templating:** Blade
 - **Database:** MySQL (SQLite allowed for local tests and early development)

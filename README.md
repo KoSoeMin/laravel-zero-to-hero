@@ -4,7 +4,7 @@ A Laravel web application for planning, organizing, and tracking academic work. 
 
 ## Current Implementation Status
 
-The web application through Stage 12 is implemented. The following product features are available:
+The web application through Stage 13.1 is implemented. The following product features are available:
 
 - User registration, login, and logout
 - Project CRUD with ownership, membership, and deletion safeguards
@@ -16,6 +16,10 @@ The web application through Stage 12 is implemented. The following product featu
 - Dashboard summaries and project progress
 - Role-based authorization with policies and gates
 - Admin user management with role changes and administrator safeguards
+- Production-safe administrator creation with `php artisan admin:create`
+- Database seeding restricted to local and testing environments
+- Production environment template, validated trusted proxy configuration, and deployment guide
+- Continuous integration for PHP tests, code style, and frontend builds
 - Automated feature tests for the web workflow
 
 The following features are **not implemented yet**:
@@ -33,12 +37,14 @@ The following features are **not implemented yet**:
 - Task list, detail, create, edit, delete, status filter, priority filter, and sorting
 - `/projects/{project}/board` — Kanban board with status update controls
 - `/admin/users` — admin-only paginated user list and role management
+- `php artisan admin:create` — interactive administrator creation for any environment
 - Eloquent models and migrations for users, projects, project memberships, and tasks
 - Feature and model test suite covering the implemented web workflow
+- GitHub Actions CI covering PHP tests, Pint, and the frontend build
 
 ## Technology Stack
 
-- PHP 8.3+
+- PHP 8.4.1+
 - Laravel 13
 - Blade
 - MySQL
@@ -87,7 +93,7 @@ Current migrations provide:
 
 ## Requirements
 
-- PHP 8.3 or newer with required Laravel extensions
+- PHP 8.4.1 or newer with required Laravel extensions
 - Composer
 - MySQL
 - Node.js and npm
@@ -127,10 +133,16 @@ Current migrations provide:
    php artisan migrate
    ```
 
-   The current `DatabaseSeeder` creates a Student account for `test@example.com` and an Admin account for `admin@example.com`. It is optional:
+   The `DatabaseSeeder` creates a Student account for `test@example.com` and an Admin account for `admin@example.com` for local development and tests only. It is optional:
 
    ```bash
    php artisan db:seed
+   ```
+
+   Seeding is disabled in production, staging, and every environment other than `local` and `testing`, even when `--force` is passed. Never seed demo accounts in production. Create an administrator interactively instead:
+
+   ```bash
+   php artisan admin:create
    ```
 
 7. Install frontend dependencies and build assets:
@@ -154,11 +166,14 @@ Current migrations provide:
 
 ## Environment Configuration
 
-- Copy `.env.example` to `.env`; never commit `.env`.
+- Copy `.env.example` to `.env` for local development; never commit `.env`.
 - `.env.example` uses safe local MySQL defaults and contains no real credentials.
-- Set `APP_DEBUG=false` in production.
-- Generate and protect `APP_KEY` in every environment.
-- Configure production database, mail, session, and cache settings through environment variables or the hosting platform's secret store.
+- Use `.env.production.example` as the starting point for production configuration.
+- Set `APP_ENV=production`, `APP_DEBUG=false`, and an HTTPS `APP_URL` in production.
+- Generate and protect `APP_KEY` in every environment, and back it up securely.
+- Configure production database, mail, session, cache, and queue settings through environment variables or the hosting platform's secret store.
+- Set `TRUSTED_PROXIES` only to the exact IP addresses or CIDR ranges of your reverse proxy or load balancer. Leave it blank when the application is not behind a trusted proxy, and never use `*`.
+- See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the complete production deployment, security, backup, and rollback runbook.
 
 ## Running Tests
 
@@ -176,14 +191,19 @@ composer test
 
 The test suite uses SQLite in-memory by default, as configured in `phpunit.xml`. The local application is configured for MySQL.
 
+GitHub Actions runs the suite on PHP 8.4 and 8.5, checks formatting with Pint, and builds frontend assets with Node 24. See `.github/workflows/ci.yml`.
+
 ## Project Structure
 
 ```text
 app/
+  Console/Commands/      Artisan commands, including admin:create
   Enums/                 Domain enums
   Http/Controllers/      HTTP controllers
   Models/                Eloquent models
   Providers/             Service providers
+config/
+  trustedproxy.php       Validated TRUSTED_PROXIES parsing
 database/
   factories/             Model factories
   migrations/            Database migrations
@@ -213,9 +233,12 @@ tests/
 - Web state-changing forms use CSRF protection.
 - Mass assignment is restricted on models.
 - Authorization is enforced with policies and gates on every project, task, and user-management action.
-- Login attempts are rate limited, and session cookies use Laravel's `http_only` and `same_site` defaults; set `SESSION_SECURE_COOKIE=true` in production.
+- Login attempts are rate limited, and session cookies use Laravel's `http_only` and `same_site` defaults; set `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`, and `SESSION_HTTP_ONLY=true` in production.
 - Secrets belong in `.env` or the deployment platform's secret store and must never be committed.
 - Production deployments must disable debug mode, use HTTPS, configure secure cookies, and run built frontend assets.
+- `DatabaseSeeder` refuses to run outside `local` and `testing`, even with `--force`. Create production administrators with `php artisan admin:create`; the command prompts interactively and never accepts or logs passwords in shell history.
+- Configure `TRUSTED_PROXIES` with exact proxy IPs or CIDRs only when needed; invalid entries fail configuration loading and blank never uses a wildcard.
+- See [`DEPLOYMENT.md`](DEPLOYMENT.md) for environment, proxy, queue, scheduler, backup, rollback, and monitoring guidance.
 
 ## License and Credits
 

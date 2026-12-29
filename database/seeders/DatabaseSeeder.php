@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -16,6 +17,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException(
+                'DatabaseSeeder is disabled outside the local and testing environments. Use `php artisan admin:create` to create an administrator.'
+            );
+        }
+
         $this->seedAccount('test@example.com', 'Test Student', UserRole::Student);
         $this->seedAccount('admin@example.com', 'Admin User', UserRole::Admin);
     }
